@@ -62,7 +62,7 @@ namespace SOG_AutoFillPatternDesign
 
             var childFormControl = GetPatternNodeTypeInstance(patternNode);
 
-            childFormControl.Name = GetUniqueName(childFormControl.GetType(), patternNode.Part);
+            childFormControl.Name = GetUniqueName(childFormControl.GetType(), patternNode.Part, patternNode.FriendlyName);
 
             formControlCollection.AddControl(childFormControl);
 
@@ -89,26 +89,53 @@ namespace SOG_AutoFillPatternDesign
             {
                 int childIndex;
 
-                if (patternNode.SubPatterns.Count() == 1 && childFormControl is IPatternable childFormControlPatternable)
+                if (patternNode.SubPatterns.Count() > 0 && childFormControl is IPatternable childFormControlPatternable)
                 {
-                    var patternName = patternNode.SubPatterns.First();
+                    Pattern pattern = null;
 
-                    var pattern = MetaModelUtils.PatternFactory.AllPatterns
-                        .First(x => x.Active == true &&
+                    var patterns = MetaModelUtils.PatternFactory.AllPatterns
+                        .Where(x => x.Active == true &&
                             x.Category != "FormPatternGuideline" &&
-                            x.Name == patternName);
+                            patternNode.SubPatterns.Contains(x.Name))
+                        .GroupBy(x => x.FriendlyName)
+                        .Select(x => x.First());
 
-                    foreach (var patternSubNode in pattern.Root.SubNodes)
+                    if (patterns.Count() == 1)
                     {
-                        AddPatternNode(childFormControlWithChildren, patternSubNode);
+                        pattern = patterns.First();
+                    }
+                    else if (patterns.Count() > 1)
+                    {
+                        var dialog = new PatternPickerSkipDialog(patterns.Select(x => x.FriendlyName),
+                            patterns.First().FriendlyName,
+                            AddOptional,
+                            $"form control (name: {childFormControl.Name})");
+
+                        dialog.ShowDialog();
+
+                        if (dialog.State == SOG_WindowState.Ok)
+                        {
+                            pattern = MetaModelUtils.PatternFactory.AllPatterns
+                                .First(x => x.Active == true &&
+                                    x.Category != "FormPatternGuideline" &&
+                                    x.FriendlyName == dialog.SelectedPattern);
+                        }
                     }
 
-                    childFormControlPatternable.ApplyPattern(pattern);
-
-                    childIndex = 0;
-                    foreach (var patternSubNode in pattern.Root.SubNodes)
+                    if (pattern != null)
                     {
-                        childIndex = AddPatternNodeSubpatterns(childFormControlWithChildren, childIndex, patternSubNode);
+                        foreach (var patternSubNode in pattern.Root.SubNodes)
+                        {
+                            AddPatternNode(childFormControlWithChildren, patternSubNode);
+                        }
+
+                        childFormControlPatternable.ApplyPattern(pattern);
+
+                        childIndex = 0;
+                        foreach (var patternSubNode in pattern.Root.SubNodes)
+                        {
+                            childIndex = AddPatternNodeSubpatterns(childFormControlWithChildren, childIndex, patternSubNode);
+                        }
                     }
                 }
 
@@ -122,9 +149,14 @@ namespace SOG_AutoFillPatternDesign
             return index + 1;
         }
 
-        private static string GetUniqueName(Type patternNodeType, string name)
+        private static string GetUniqueName(Type patternNodeType, string name, string friendlyName)
         {
             string uniqueName = name;
+
+            if (string.IsNullOrEmpty(uniqueName) && !string.IsNullOrEmpty(friendlyName))
+            {
+                uniqueName = string.Concat(friendlyName.Where(c => !char.IsWhiteSpace(c)));
+            }
 
             if (string.IsNullOrEmpty(uniqueName))
             {
@@ -209,7 +241,8 @@ namespace SOG_AutoFillPatternDesign
             {
                 ret = new AxFormContainerControl();
             }
-            else if (patternNode.Type == "ListBox")
+            else if (patternNode.Type == "ListBox" ||
+                patternNode.Type == "$List")
             {
                 ret = new AxFormListBoxControl();
             }

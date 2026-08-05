@@ -35,7 +35,10 @@
     <Compile Include="MetaModelUtils.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SOG_AsyncServiceProvider.cs" />
+    <Compile Include="SOG_OkCancelSkipWindow.cs" />
     <Compile Include="SOG_OkCancelWindow.cs" />
+    <Compile Include="SOG_Window.cs" />
+    <Compile Include="SOG_WindowState.cs" />
     <Compile Include="WindowUtils.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

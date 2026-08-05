@@ -87,12 +87,25 @@ namespace SOG_CreateForm
 
                 foreach (var sogLabelLanguage in selectedLabelFile.Languages)
                 {
-                    window = new SOG_OkCancelWindow("SOG_CreateForm Dialog");
+                    if (sogLabelLanguage.Language == "en-US")
+                    {
+                        window = new SOG_OkCancelWindow("SOG_CreateForm Dialog");
+                    }
+                    else
+                    {
+                        window = new SOG_OkCancelSkipWindow("SOG_CreateForm Dialog");
+                    }
 
-                    window.AddWithLabel("Label Id and Language:", new TextBox
+                    window.AddWithLabel("Label Id:", new TextBox
                     {
                         Margin = new Thickness(0, 0, 0, 8),
-                        Text = labelId + " " + sogLabelLanguage.Language,
+                        Text = labelId,
+                        IsReadOnly = true,
+                    });
+                    window.AddWithLabel("Label Language:", new TextBox
+                    {
+                        Margin = new Thickness(0, 0, 0, 8),
+                        Text = sogLabelLanguage.Language,
                         IsReadOnly = true,
                     });
 
@@ -105,13 +118,20 @@ namespace SOG_CreateForm
 
                     window.DialogResultFunc = () => !string.IsNullOrEmpty(labelTextTextBox.Text);
 
-                    if (window.ShowDialog() == false) return;
+                    window.ShowDialog();
 
-                    labelText = labelTextTextBox.Text;
+                    if (window.State == SOG_WindowState.None || window.State == SOG_WindowState.Cancel)
+                    {
+                        return;
+                    }
+                    else if (window.State == SOG_WindowState.Ok)
+                    {
+                        labelText = labelTextTextBox.Text;
 
-                    sogLabelLanguage.Labels.Add(new MetaModelUtils.SOG_D365Label(labelId, labelText, labelComment));
-                    sogLabelLanguage.Labels.Add(new MetaModelUtils.SOG_D365Label(labelId + "View", labelText + " (read)", labelComment));
-                    sogLabelLanguage.Labels.Add(new MetaModelUtils.SOG_D365Label(labelId + "Maintain", labelText + " (delete)", labelComment));
+                        sogLabelLanguage.Labels.Add(new MetaModelUtils.SOG_D365Label(labelId, labelText, labelComment));
+                        sogLabelLanguage.Labels.Add(new MetaModelUtils.SOG_D365Label(labelId + "View", labelText + " (read)", labelComment));
+                        sogLabelLanguage.Labels.Add(new MetaModelUtils.SOG_D365Label(labelId + "Maintain", labelText + " (delete)", labelComment));
+                    }
                 }
 
                 selectedLabelFile.Languages.ForEach(x => x.InsertLabelsIfNotExists(selectedProject));

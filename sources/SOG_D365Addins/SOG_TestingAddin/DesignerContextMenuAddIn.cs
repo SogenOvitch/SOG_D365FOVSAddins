@@ -1,12 +1,18 @@
 ﻿using Microsoft.Dynamics.AX.Metadata.Core;
+using Microsoft.Dynamics.AX.Metadata.MetaModel;
 using Microsoft.Dynamics.Framework.Tools.Extensibility;
 using Microsoft.Dynamics.Framework.Tools.MetaModel.Automation;
 using Microsoft.Dynamics.Framework.Tools.MetaModel.Automation.Forms;
 using Microsoft.Dynamics.Framework.Tools.MetaModel.Automation.Tables;
 using Microsoft.Dynamics.Framework.Tools.MetaModel.Core;
+
+using SOG_SharedUtils;
+
 using System;
 using System.ComponentModel.Composition;
 using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace SOG_TestingAddin
 {
@@ -18,6 +24,7 @@ namespace SOG_TestingAddin
     // If you need to specify any other element, change this AutomationNodeType value.
     // You can specify multiple DesignerMenuExportMetadata attributes to meet your needs
     [DesignerMenuExportMetadata(AutomationNodeType = typeof(IForm))]
+    [DesignerMenuExportMetadata(AutomationNodeType = typeof(IFormControl))]
     [DesignerMenuExportMetadata(AutomationNodeType = typeof(ITable))]
     public class DesignerContextMenuAddIn : DesignerMenuBase
     {
@@ -58,7 +65,9 @@ namespace SOG_TestingAddin
         {
             try
             {
-                // TODO: Do your magic for your add-in
+                WindowUtils.ShowDebugDialog(e.SelectedElement.GetType().ToString());
+
+                MetaModelUtils.InitFromDesigner(e);
             }
             catch (Exception ex)
             {

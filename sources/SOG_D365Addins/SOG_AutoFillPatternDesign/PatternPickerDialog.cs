@@ -11,7 +11,7 @@ namespace SOG_AutoFillPatternDesign
         public string SelectedPattern { get; private set; }
         public bool AddOptional { get; private set; }
 
-        public PatternPickerDialog(IEnumerable<string> options, string defaultValue = null) : base("SOG_AutoFillPatternDesign Dialog")
+        public PatternPickerDialog(IEnumerable<string> options, string defaultValue = null, bool isChecked = false, string forTarget = "form design") : base("SOG_AutoFillPatternDesign Dialog")
         {
             var combo = new ComboBox
             {
@@ -19,12 +19,12 @@ namespace SOG_AutoFillPatternDesign
                 ItemsSource = options,
                 SelectedIndex = defaultValue == null ? -1 : options.ToList().IndexOf(defaultValue)
             };
-            AddWithLabel("Select a form pattern:", combo);
+            AddWithLabel($"Select a pattern for {forTarget}:", combo);
 
             var checkBox = new CheckBox
             {
                 Margin = new Thickness(0, 0, 0, 8),
-                IsChecked = false,
+                IsChecked = isChecked,
             };
             AddWithLabel("Add optional controls ?", checkBox);
 

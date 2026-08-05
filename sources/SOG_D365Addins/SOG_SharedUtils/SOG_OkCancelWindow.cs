@@ -5,7 +5,7 @@ using System.Windows.Controls.Primitives;
 
 namespace SOG_SharedUtils
 {
-    public class SOG_OkCancelWindow : Window
+    public class SOG_OkCancelWindow : SOG_Window
     {
         public Action OkAction { get; set; }
         public Action CancelAction { get; set; }
@@ -15,7 +15,9 @@ namespace SOG_SharedUtils
 
         public new object Content { get; private set; }
 
-        private Button okButton;
+        protected StackPanel btnRow;
+        protected Button okButton;
+        protected Button cancelButton;
 
         public SOG_OkCancelWindow(string title)
         {
@@ -35,16 +37,22 @@ namespace SOG_SharedUtils
 
             contentStack.Children.Add(Stack);
 
-            var btnRow = new StackPanel
+            btnRow = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
                 HorizontalAlignment = HorizontalAlignment.Right
             };
 
-            okButton = WindowUtils.GetOkButton(this, OkActionMethod);
+            okButton = WindowUtils.GetButton("Ok", OkActionMethod);
+            okButton.IsDefault = true;
+            okButton.Margin = new Thickness(0, 0, 8, 0);
 
             btnRow.Children.Add(okButton);
-            btnRow.Children.Add(WindowUtils.GetCancelButton(this, CancelActionMethod));
+
+            cancelButton = WindowUtils.GetButton("Cancel", CancelActionMethod);
+            cancelButton.IsCancel = true;
+
+            btnRow.Children.Add(cancelButton);
 
             contentStack.Children.Add(btnRow);
 
@@ -52,12 +60,13 @@ namespace SOG_SharedUtils
             base.Content = Content;
         }
 
-        private void OkActionMethod()
+        protected void OkActionMethod()
         {
             OkAction?.Invoke();
             var dialogResult = DialogResultMethod();
             if (dialogResult == true || dialogResult == null)
             {
+                State = SOG_WindowState.Ok;
                 DialogResult = dialogResult;
                 Close();
             }
@@ -67,19 +76,20 @@ namespace SOG_SharedUtils
             }
         }
 
-        private void CancelActionMethod()
+        protected void CancelActionMethod()
         {
             CancelAction?.Invoke();
+            State = SOG_WindowState.Cancel;
             DialogResult = false;
             Close();
         }
 
-        private bool? DialogResultMethod()
+        protected bool? DialogResultMethod()
         {
             return DialogResultFunc?.Invoke();
         }
 
-        public void AddWithLabel(string label, UIElement element)
+        public virtual void AddWithLabel(string label, UIElement element)
         {
             WindowUtils.AddWithLabel(Stack.Children, label, element);
 
@@ -93,7 +103,7 @@ namespace SOG_SharedUtils
             okButton.IsEnabled = DialogResultMethod() ?? true;
         }
 
-        public new bool? ShowDialog()
+        public new virtual bool? ShowDialog()
         {
             okButton.IsEnabled = DialogResultMethod() ?? true;
 

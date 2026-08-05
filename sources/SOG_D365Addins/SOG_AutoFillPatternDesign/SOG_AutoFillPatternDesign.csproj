@@ -38,6 +38,7 @@
     <Compile Include="FormService.cs" />
     <Compile Include="DesignerContextMenuAddIn.cs" />
     <Compile Include="PatternPickerDialog.cs" />
+    <Compile Include="PatternPickerSkipDialog.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="AddinResources.Designer.cs">
       <AutoGen>True</AutoGen>

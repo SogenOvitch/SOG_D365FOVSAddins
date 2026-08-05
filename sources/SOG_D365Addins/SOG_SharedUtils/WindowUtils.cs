@@ -8,31 +8,14 @@ namespace SOG_SharedUtils
 {
     public class WindowUtils
     {
-        public static Button GetOkButton(Window window, Action action = null)
+        public static Button GetButton(string content, Action action = null)
         {
             var button = new Button
             {
-                Content = "OK",
-                Width = 80,
-                Margin = new Thickness(0, 0, 8, 0),
-                IsDefault = true
-            };
-            button.Click += (s, e) =>
-            {
-                action?.Invoke();
+                Content = content,
+                Width = 80
             };
 
-            return button;
-        }
-
-        public static Button GetCancelButton(Window window, Action action = null)
-        {
-            var button = new Button
-            {
-                Content = "Cancel",
-                Width = 80,
-                IsCancel = true
-            };
             button.Click += (s, e) =>
             {
                 action?.Invoke();

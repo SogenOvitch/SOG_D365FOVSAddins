@@ -33,6 +33,7 @@ namespace SOG_SharedUtils
         public static IMetaModelService MetaModelService { get; private set; }
 
         public static AxForm CurrentForm { get; private set; }
+        public static AxFormControl CurrentFormControl { get; private set; }
         public static ModelInfo CurrentFormModelInfo { get; private set; }
 
         public static AxTable CurrentTable { get; private set; }
@@ -122,10 +123,19 @@ namespace SOG_SharedUtils
 
                                 if (sogLabelLanguage == null)
                                 {
-                                    sogLabelFile.Languages.Add(new SOG_D365LabelLanguage
+                                    sogLabelLanguage = new SOG_D365LabelLanguage
                                     {
                                         AxLabelFile = axLabelFile,
-                                    });
+                                    };
+
+                                    if (axLabelFile.Language == "en-US")
+                                    {
+                                        sogLabelFile.Languages.Insert(0, sogLabelLanguage);
+                                    }
+                                    else
+                                    {
+                                        sogLabelFile.Languages.Add(sogLabelLanguage);
+                                    }
                                 }
                             }
                             else
@@ -159,6 +169,10 @@ namespace SOG_SharedUtils
             {
                 InitFromTable(table);
             }
+            else if (e.SelectedElement is IFormControl formControl)
+            {
+                InitFromFormControl(formControl);
+            }
         }
 
         public static void InitFromForm(IForm form)
@@ -175,6 +189,13 @@ namespace SOG_SharedUtils
 
             CurrentTable = (AxTable)table.GetMetadataType();
             CurrentTableModelInfo = MetaModelService.GetTableModelInfo(CurrentTable.Name).First();
+        }
+
+        public static void InitFromFormControl(IFormControl formControl)
+        {
+            InitFromForm(formControl.FormDesign.Form);
+
+            CurrentFormControl = CurrentForm.Design.FindControlByName(formControl.Name);
         }
 
         public static void CheckThrowAllowedForm()
