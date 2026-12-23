@@ -1,0 +1,56 @@
+<!-- MergePackages.targets: keeps an add-in one DLL although it uses NuGet packages. Imported by Directory.Build.targets;
+     a project asks for it with <MergePackages>true</MergePackages>.
+
+     Every assembly the project references from a package is merged into the one the compiler has just written (ILRepack),
+     in obj: the copy to bin, the copy to AddinExtensions and the VSIX all take that file. The packages' types become
+     internal, except those the add-in's own public classes expose, so that two add-ins with two versions of a package
+     never meet in Visual Studio.
+
+     The packages are referenced with ExcludeAssets="runtime" (never copied to bin) and PrivateAssets="all" (nothing flows
+     to the projects that reference the add-in). -->
+<Project>
+  <PropertyGroup Condition="'$(MergePackages)' == 'true'">
+    <!-- Called by the compiler's target at its end, so only when it really compiled: an unchanged project is not merged
+         a second time. -->
+    <TargetsTriggeredByCompilation>$(TargetsTriggeredByCompilation);MergePackageAssemblies</TargetsTriggeredByCompilation>
+  </PropertyGroup>
+
+  <!-- Not in design-time builds, where Visual Studio only asks for the compiler's command line. -->
+  <Target Name="MergePackageAssemblies" Condition="'$(DesignTimeBuild)' != 'true' And '$(BuildingProject)' != 'false' And '$(SkipCompilerExecution)' != 'true'">
+    <ItemGroup>
+      <_MergedAssembly Include="@(ReferencePath)" Condition="'%(ReferencePath.NuGetPackageId)' != ''" />
+      <_MergeSearchFolder Include="@(ReferencePath->'%(RootDir)%(Directory)')" />
+      <_DistinctMergeSearchFolder Include="@(_MergeSearchFolder->Distinct())" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_MergeFolder>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)merged\</_MergeFolder>
+      <_MergeArguments>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)merge.rsp</_MergeArguments>
+    </PropertyGroup>
+    <Error Condition="'@(_MergedAssembly)' == ''" Text="MergePackages is true, but the project references no assembly from a package." />
+    <Error Condition="!Exists('$(PkgILRepack)\tools\ILRepack.exe')" Text="MergePackages needs the ILRepack package, with GeneratePathProperty=&quot;true&quot;, restored." />
+
+    <!-- One argument per line, taken as is: no quotes around paths. -->
+    <ItemGroup>
+      <_MergeArgument Include="/internalize" />
+      <_MergeArgument Include="/target:library" />
+      <_MergeArgument Include="/out:$(_MergeFolder)$(TargetFileName)" />
+      <_MergeArgument Include="@(_DistinctMergeSearchFolder->'/lib:%(Identity).')" />
+      <_MergeArgument Include="@(IntermediateAssembly->'%(FullPath)')" />
+      <_MergeArgument Include="@(_MergedAssembly->'%(FullPath)')" />
+    </ItemGroup>
+    <MakeDir Directories="$(_MergeFolder)" />
+    <WriteLinesToFile File="$(_MergeArguments)" Lines="@(_MergeArgument)" Overwrite="true" />
+    <Exec Command="&quot;$(PkgILRepack)\tools\ILRepack.exe&quot; &quot;@$(_MergeArguments)&quot;" StandardOutputImportance="low" />
+    <Copy SourceFiles="$(_MergeFolder)$(TargetFileName);$(_MergeFolder)$(TargetName).pdb" DestinationFolder="$(IntermediateOutputPath)" />
+    <Delete Files="$(_MergeFolder)$(TargetFileName);$(_MergeFolder)$(TargetName).pdb;$(_MergeArguments)" />
+    <Message Importance="high" Text="  $(TargetFileName) holds @(_MergedAssembly->'%(Filename)', ', ')" />
+
+    <OnError ExecuteTargets="DeleteUnmergedAssembly" />
+  </Target>
+
+  <!-- A failed merge leaves the compiler's DLL in obj. It would look up to date to the next build, which would ship it
+       without its packages. -->
+  <Target Name="DeleteUnmergedAssembly">
+    <Delete Files="@(IntermediateAssembly)" />
+  </Target>
+</Project>

@@ -1,125 +1,241 @@
-<h1>Table of Contents</h1>
+# D365 F&O Visual Studio add-ins
 
+Five add-ins for the **Dynamics 365 Finance & Operations** developer tools in Visual Studio. They create the elements
+that always go together (a form with its menu item, privileges and labels, a batch job with its classes, an SSRS report
+with its data provider), and fill a form design with the controls its pattern asks for.
+
+One wizard, one click on Install, and the elements are in your project.
+
+| Add-in | What it creates |
+|---|---|
+| [Create Form](#create-form) | A form, its table if you want one, display menu item, privileges, labels |
+| [Create Batch Job](#create-batch-job) | Contract, service and controller classes, action menu item, privilege, labels |
+| [Create EDT](#create-edt) | An extended data type with its label, and a field typed with it in the table you started from |
+| [Create SSRS](#create-ssrs) | Contract, data provider and controller classes, temporary table, report, output menu item, privilege, labels |
+| [Auto Fill Pattern Design](#auto-fill-pattern-design) | The controls of a form pattern, on a whole design or on one container |
+
+![The Create Form wizard: names, project, label file and the label in each language](screenshots/create-form-names.png)
+
+---
+
+## Table of contents
+
+- [Requirements](#requirements)
 - [Installation](#installation)
-  - [Standard folder](#standard-folder)
-  - [Custom folder](#custom-folder)
-- [Usage](#usage)
-  - [From main menu (extension menu)](#from-main-menu-extension-menu)
-  - [From designer menu (right click on opened form, table, etc)](#from-designer-menu-right-click-on-opened-form-table-etc)
-- [Addins](#addins)
-  - [Create Batch](#create-batch)
-    - [Step 1 : Enter name and select project](#step-1--enter-name-and-select-project)
-    - [Step 2 : Select label file and enter label id and description](#step-2--select-label-file-and-enter-label-id-and-description)
-    - [Step 3 : (Repeated) Enter label text for a given language](#step-3--repeated-enter-label-text-for-a-given-language)
-    - [Result](#result)
+  - [With the extension (recommended)](#with-the-extension-recommended)
+  - [With the DLL only](#with-the-dll-only)
+  - [Update or uninstall](#update-or-uninstall)
+- [Starting an add-in](#starting-an-add-in)
+- [The add-ins](#the-add-ins)
   - [Create Form](#create-form)
-    - [Step 1 : Enter name and select project](#step-1--enter-name-and-select-project-1)
-    - [Step 2 : Select label file and enter label id and description](#step-2--select-label-file-and-enter-label-id-and-description-1)
-    - [Step 3 : (Repeated) Enter label text for a given language](#step-3--repeated-enter-label-text-for-a-given-language-1)
-    - [Result](#result-1)
+  - [Create Batch Job](#create-batch-job)
+  - [Create EDT](#create-edt)
+  - [Create SSRS](#create-ssrs)
   - [Auto Fill Pattern Design](#auto-fill-pattern-design)
-    - [Step 1 : Select pattern and option](#step-1--select-pattern-and-option)
-    - [Result](#result-2)
-    - [Informations](#informations)
+- [Build from source](#build-from-source)
+- [Troubleshooting](#troubleshooting)
+- [License](#license)
 
-# Installation
+---
 
-You must download the addins dlls that you want to use along with the common [SOG_SharedUtils.dll](dlls/SOG_SharedUtils.dll)
+## Requirements
 
-You have two options for where to put them at, the standard addins folder or a custom one
+- Visual Studio 2022 or 2026.
+- The Finance and Operations developer tools installed in it (the *Dynamics 365* menu is there).
+- An open solution with a Finance and Operations project, in a model that can be customized.
 
-## Standard folder
+## Installation
 
-To locate the standard folder you may go through the following manipulation using the system environment variables :
+Download the files from the [Releases](https://github.com/SogenOvitch/SOG_D365FOVSAddins/releases) page. Choose one of
+the two ways below, not both.
 
-![alt text](screenshots/001_install_env_vars.png)
+### With the extension (recommended)
 
-## Custom folder
+1. Close Visual Studio.
+2. Double-click `D365Addins.Vsix.vsix` and pick your Visual Studio versions.
+3. Start Visual Studio and wait a few seconds before opening the Dynamics 365 menu for the first time.
 
-You have the possibility to put your dlls in a custom folder by adding a line to the following configuration file :
+The extension also adds the add-ins to the right-click menu of Solution Explorer. Details are in its
+[own page](src/VSIX/README.md).
 
-![alt text](screenshots/002_install_custom_folder.png)
+### With the DLL only
 
-# Usage
+Everything is in one file, `D365Addins.dll`.
 
-## From main menu (extension menu)
+1. Close Visual Studio.
+2. If Windows blocks the downloaded file, unblock it: right-click > Properties > Unblock.
+3. Copy it into the add-in folder of the developer tools. The `DynamicsVSTools` environment variable gives the place:
 
-![alt text](screenshots/003_usage_mainmenu.png)
+   ```powershell
+   Copy-Item D365Addins.dll "$env:DynamicsVSTools\AddinExtensions"
+   ```
 
-## From designer menu (right click on opened form, table, etc)
+**In a folder of your own instead:** add the folder to `Documents\Visual Studio Dynamics 365\DynamicsDevConfig.xml`,
+with Visual Studio closed:
 
-![alt text](screenshots/004_usage_designermenu.png)
+```xml
+<AddInPaths xmlns:d2p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays">
+    <d2p1:string>C:\MyAddins</d2p1:string>
+</AddInPaths>
+```
 
-# Addins
+### Update or uninstall
 
-## Create Batch
+- **Extension:** install the new `.vsix` over the old one. Remove it from Extensions > Manage Extensions.
+- **DLL:** replace or delete the file, with Visual Studio closed.
+- **Coming from the separate DLLs** (`SOG_CreateForm.dll`, `SOG_CreateBatchJob.dll`, `SOG_AutoFillPatternDesign.dll`,
+  `SOG_SharedUtils.dll`): delete them, otherwise the old add-ins stay in the menus beside the new ones.
 
-This addin lets you create a new Batch Job which implies the following components :
-- Contract class (with samples)
-- Service class (with samples)
-- Controller class (ready to be used)
-- Action menu item
-- Maintain privilege
-- Labels & Links between components
+## Starting an add-in
 
-### Step 1 : Enter name and select project
+| From | Which add-ins | What the add-in knows |
+|---|---|---|
+| **Dynamics 365 > Addins** | All but Auto Fill Pattern Design | Your open projects |
+| **Right-click in a designer** > Addins | All, depending on the node | The element and the node you clicked |
+| **Right-click in Solution Explorer** > SOG Add-ins (extension only) | All but Auto Fill Pattern Design | The project you clicked, selected for you |
 
-![alt text](screenshots/012_batch_step1.png)
+**Started from a designer node, a wizard can also put the new element to use there.** An extra box says where, already
+ticked:
 
-### Step 2 : Select label file and enter label id and description
+| Node | Wizard | Extra step |
+|---|---|---|
+| A form control, in a form or a form extension | Create Form, Create Batch Job, Create SSRS | *Add button ?* adds a menu function button for the new menu item |
+| A menu, a menu extension or one of their elements | Create Form, Create Batch Job, Create SSRS | *Add to menu ?* adds the new menu item to the menu |
+| A table, a table extension or their fields | Create EDT | *Add field ?* adds a field typed with the new EDT |
 
-![alt text](screenshots/013_batch_step2.png)
+When the project you choose cannot change that element, the box is greyed out and the reason is written under it.
 
-### Step 3 : (Repeated) Enter label text for a given language
+![Create Form started on a button group: the wizard offers to add a button there](screenshots/add-button.png)
 
-![alt text](screenshots/014_batch_step3.png)
+## The add-ins
 
-### Result
+The four wizards share their first and last pages.
 
-![alt text](screenshots/015_batch_result.png)
+- **First page.** A technical name, the project, the label file, and the label text in each language of that file
+  (en-US is required). The label id follows the technical name until you change it.
+- **Last page.** The list of what will be created. Nothing is written before you click **Install**; each line then shows
+  its status and message, and the log can be exported.
 
-## Create Form
+An element that already exists is kept as it is and only added to the project.
 
-This addin lets you create a new Form which implies the following components :
-- Form
-- Display menu item
-- View & Maintain privilege
-- Labels & Links between components
+### Create Form
 
-### Step 1 : Enter name and select project
+Creates:
 
-![alt text](screenshots/005_form_step1.png)
+- the form, with its caption
+- a table, if you tick *Create table ?*, as the data source of the form
+- the display menu item
+- the *View* and *Maintain* privileges on it
+- the labels of the form and of the privileges
 
-### Step 2 : Select label file and enter label id and description
+![The components Create Form is about to install](screenshots/create-form-components.png)
 
-![alt text](screenshots/006_form_step2.png)
+Follow it with [Auto Fill Pattern Design](#auto-fill-pattern-design) on the new form to get its controls.
 
-### Step 3 : (Repeated) Enter label text for a given language
+### Create Batch Job
 
-![alt text](screenshots/007_form_step3.png)
+Creates a job on the SysOperation framework:
 
-### Result
+- the contract class, with samples
+- the service class, with samples in its `process` method
+- the controller class, ready to run
+- the action menu item that starts the controller
+- the *Maintain* privilege on it
+- the labels of the job and of the privilege
 
-![alt text](screenshots/008_form_result.png)
+A page for each class suggests its name from the name of the job.
 
-## Auto Fill Pattern Design
+![The contract page, with the suggested class name](screenshots/create-batch-contract.png)
 
-This addin lets you select a pattern for a form design and fills automatically the controls in the pattern's tree
+![The components Create Batch Job is about to install](screenshots/create-batch-components.png)
 
-### Step 1 : Select pattern and option
+### Create EDT
 
-![alt text](screenshots/009_autofill_step1.png)
+Creates an extended data type of any kind: String, Integer, Int64, Real, Enum, Date, Time, UtcDateTime, Guid or Container.
 
-### Result
+- **Extends** has a lookup that lists the EDTs of the chosen type. The string size, or the base enum, then comes from
+  the EDT you extend and is greyed out.
+- **Enum type** has a lookup on the base enums.
+- Both are checked against the metadata before you can go on.
 
-![alt text](screenshots/010_autofill_result.png)
+![The Create EDT wizard: a string that extends Num and takes its size](screenshots/create-edt-type.png)
 
-### Informations
+### Create SSRS
 
-When checking the "Add optionnal controls ?" option, the addin will perform creation even for "0..n" subcontrols and keep its recursive behavior on those controls
+Creates a report from its parameters and its data, without leaving the wizard:
 
-When crossing a subpattern choice, the addin will select the only pattern if there is only one, if multiple, it will let the user decide after completion
+- the data contract class, one member for each parameter; *Visible* decides whether the report shows it
+- the temporary table, if you tick *Create table ?*
+- the data provider class, one dataset for each table you list
+- the report, with its datasets and parameters and a first precision design holding a title
+- the controller class
+- the output menu item and the *View* privilege on it
+- the labels
 
-Those points are clearly identified here :
+The *Type* columns have lookups: data types for the contract, tables for the data provider.
 
-![alt text](screenshots/011_autofill_infos.png)
+![The data contract page: the parameters of the report](screenshots/create-ssrs-contract.png)
+
+![The data provider page: the table to create and the datasets](screenshots/create-ssrs-provider.png)
+
+![The components Create SSRS is about to install](screenshots/create-ssrs-components.png)
+
+### Auto Fill Pattern Design
+
+Right-click a form in its designer, on:
+
+- the **Design** node, to fill the whole form with a form pattern
+- a **container control**, such as a group or a tab page, to fill it with a subpattern
+- in a **form extension**, a container the extension adds
+
+Pick a pattern among those that apply there, and the add-in creates the controls it requires, down to the subpatterns.
+
+![The pattern dialog on a form design](screenshots/autofill-design.png)
+
+- **Add optional controls ?** also creates the controls the pattern does not require.
+- **When a container takes one subpattern**, it is applied. When it takes several, the add-in asks which one; you can
+  skip it and choose later.
+- **In a form extension**, the names of the new controls get a prefix, which you can change or empty.
+
+![The pattern dialog on a container of a form extension, with the prefix of the control names](screenshots/autofill-extension.png)
+
+> **What was under the node is replaced.** Unsaved changes are saved first and the designer is reloaded, so there is no
+> undo. Commit your work before.
+
+## Build from source
+
+You need Visual Studio 2022 or 2026 with the Finance and Operations developer tools and the *Visual Studio extension
+development* workload. Open `D365Addins.sln`, or build from a developer command prompt:
+
+```
+msbuild D365Addins.sln -restore -p:Configuration=Release
+```
+
+| Project | Role | Output |
+|---|---|---|
+| `src\D365Addins` | The add-ins | `D365Addins.dll` |
+| `src\VSIX` | The extension that installs them ([more](src/VSIX/README.md)) | `D365Addins.Vsix.vsix` |
+| `src\D365Addins.SharedUtils` | The code they share, usable from other add-ins and tools | `D365Addins.SharedUtils.dll` |
+
+- **Building inside Visual Studio also installs the add-ins there:** the DLL is copied to `AddinExtensions`. A build from
+  the command line installs nothing.
+- **Your own name in the menus:** `Branding.props` holds every name shown to the user. Change it there, or for one build:
+  `-p:BrandName=Contoso -p:BrandCompany=Contoso`.
+- **One DLL, packages included:** the wizards use [WizardKit](https://www.nuget.org/packages/WizardKit) and the
+  D365KnowledgeBase packages from nuget.org. `build\MergePackages.targets` merges them into `D365Addins.dll` right after
+  it compiles.
+- **The developer tools are not found:** name their folder in a `Directory.Build.user.props` file, beside the solution
+  and ignored by git. `Directory.Build.props` shows the values it can hold.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| The add-ins are not in the menus | Restart Visual Studio once: the developer tools read the add-in folders only when their menu first opens. With the DLL alone, check that it is not blocked by Windows. |
+| Each add-in is listed twice | Two copies are installed. Keep the extension or the DLL, and delete the older `SOG_*.dll` files. |
+| *Projects not found or customization not allowed* | Open a solution with a Finance and Operations project whose model can be customized. |
+| The extension does not seem to do anything | View > Output, then the *SOG Add-ins* pane, says what it loaded and any error. |
+
+## License
+
+[MIT](LICENSE)

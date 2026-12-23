@@ -1,0 +1,51 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.10.12210.168
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "D365Addins", "src\D365Addins\D365Addins.csproj", "{41BE946B-5B19-4EB4-80C9-79CDC97AE983}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "D365Addins.SharedUtils", "src\D365Addins.SharedUtils\D365Addins.SharedUtils.csproj", "{CA8B5DCF-3B9A-4709-8C39-CCA0B53228CF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+		Branding.props = Branding.props
+		build\Branding.targets = build\Branding.targets
+		Directory.Build.props = Directory.Build.props
+		Directory.Build.targets = Directory.Build.targets
+		build\DynamicsVSTools.props = build\DynamicsVSTools.props
+		build\DynamicsVSTools.targets = build\DynamicsVSTools.targets
+		build\LocalWizardKit.targets = build\LocalWizardKit.targets
+		build\MergePackages.targets = build\MergePackages.targets
+		README.md = README.md
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VSIX", "src\VSIX\VSIX.csproj", "{95C52CB2-2E8D-4460-9E03-25AF83D3748C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{41BE946B-5B19-4EB4-80C9-79CDC97AE983}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{41BE946B-5B19-4EB4-80C9-79CDC97AE983}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{41BE946B-5B19-4EB4-80C9-79CDC97AE983}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{41BE946B-5B19-4EB4-80C9-79CDC97AE983}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CA8B5DCF-3B9A-4709-8C39-CCA0B53228CF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CA8B5DCF-3B9A-4709-8C39-CCA0B53228CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CA8B5DCF-3B9A-4709-8C39-CCA0B53228CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CA8B5DCF-3B9A-4709-8C39-CCA0B53228CF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{95C52CB2-2E8D-4460-9E03-25AF83D3748C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{95C52CB2-2E8D-4460-9E03-25AF83D3748C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{95C52CB2-2E8D-4460-9E03-25AF83D3748C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{95C52CB2-2E8D-4460-9E03-25AF83D3748C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6F2C156F-49B0-4696-8040-A36F1EB547C3}
+	EndGlobalSection
+EndGlobal

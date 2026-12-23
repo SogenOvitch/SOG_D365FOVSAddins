@@ -1,0 +1,32 @@
+<!-- LocalWizardKit.targets: builds against the sources of WizardKit instead of its packages, to try a change of WizardKit
+     before publishing it. Off unless $(LocalWizardKit) names the folder of WizardKit.sln, in Directory.Build.user.props
+     (not committed). Imported by Directory.Build.targets.
+
+     The package references stay as they are: only the two assemblies they bring are replaced, for the compiler and for
+     the merge (MergePackages.targets). -->
+<Project>
+  <Target Name="UseLocalWizardKit" BeforeTargets="ResolveAssemblyReferences" Condition="'$(LocalWizardKit)' != ''">
+    <PropertyGroup>
+      <_WizardKitProject>$(LocalWizardKit)\WizardKit.Templates\WizardKit.Templates.csproj</_WizardKitProject>
+      <_WizardKitBuilds Condition="'$(DesignTimeBuild)' != 'true' And '$(BuildingProject)' != 'false'">true</_WizardKitBuilds>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(_WizardKitProject)')" Text="LocalWizardKit should name the folder of WizardKit.sln: $(_WizardKitProject) does not exist." />
+
+    <MSBuild Condition="'$(_WizardKitBuilds)' == 'true' And !Exists('$(LocalWizardKit)\WizardKit.Templates\obj\project.assets.json')"
+             Projects="$(_WizardKitProject)" Targets="Restore" Properties="Configuration=$(Configuration);LocalWizardKitRestore=true" />
+    <MSBuild Condition="'$(_WizardKitBuilds)' == 'true'"
+             Projects="$(_WizardKitProject)" Targets="Build" Properties="Configuration=$(Configuration)" />
+
+    <ItemGroup>
+      <_WizardKitPackage Include="@(Reference)" Condition="'%(Reference.NuGetPackageId)' == 'WizardKit' Or '%(Reference.NuGetPackageId)' == 'WizardKit.Templates'" />
+      <Reference Remove="@(_WizardKitPackage)" />
+      <_LocalWizardKitAssembly Include="WizardKit;WizardKit.Templates" />
+      <Reference Include="@(_LocalWizardKitAssembly)">
+        <HintPath>$(LocalWizardKit)\%(_LocalWizardKitAssembly.Identity)\bin\$(Configuration)\net48\%(_LocalWizardKitAssembly.Identity).dll</HintPath>
+        <NuGetPackageId>%(_LocalWizardKitAssembly.Identity)</NuGetPackageId>
+        <Private>False</Private>
+      </Reference>
+    </ItemGroup>
+    <Message Condition="'@(_WizardKitPackage)' != ''" Importance="high" Text="  $(MSBuildProjectName): WizardKit from $(LocalWizardKit), not from its packages" />
+  </Target>
+</Project>

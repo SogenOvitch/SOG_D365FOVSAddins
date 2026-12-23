@@ -1,0 +1,40 @@
+<!--
+  Branding.props: the names this build carries. It is the only file to change to build the add-ins under another name.
+
+  Every project reads it (Directory.Build.props imports it). build\Branding.targets turns it into:
+  - the AddinResources class, compiled into D365Addins and VSIX: one constant per value below,
+    e.g. AddinResources.BrandMenuCaption or AddinResources.CreateForm;
+  - the VSIX manifest and the Solution Explorer submenu, where $(BrandProductName) and the like are replaced.
+
+  Values are XML text: write & as &amp; and < as &lt;.
+-->
+<Project>
+  <PropertyGroup>
+    <!-- Short name put in front of every add-in caption. -->
+    <BrandName>SOG</BrandName>
+    <!-- Publisher of the extension, and company of the assemblies. -->
+    <BrandCompany>SOG</BrandCompany>
+    <!-- Name of the extension: Extensions > Manage Extensions, Help > About, product of the assemblies. -->
+    <BrandProductName>$(BrandName) D365 Add-ins</BrandProductName>
+    <!-- Solution Explorer submenu, Output window pane, title of the extension's message boxes. -->
+    <BrandMenuCaption>$(BrandName) Add-ins</BrandMenuCaption>
+    <!-- Description of the extension (Extensions > Manage Extensions, Help > About) and of its assembly. -->
+    <BrandDescription>$(BrandName) add-ins for Dynamics 365 Finance and Operations, also offered on Solution Explorer's right-click menu. Requires the Finance and Operations tools for Visual Studio.</BrandDescription>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Captions of the add-ins, in menus and dialog titles: AddinResources.<Include> in code. One line per add-in. -->
+    <AddinResource Include="AutoFillPatternDesign" Value="$(BrandName) Auto Fill Pattern Design" />
+    <AddinResource Include="CreateBatchJob" Value="$(BrandName) Create Batch Job" />
+    <AddinResource Include="CreateEDT" Value="$(BrandName) Create EDT" />
+    <AddinResource Include="CreateForm" Value="$(BrandName) Create Form" />
+    <AddinResource Include="CreateSSRS" Value="$(BrandName) Create SSRS" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Put in front of the names an add-in makes up for what it adds to an extension, so that what the base element
+         gets later cannot take the same name: AutoFillPatternDesign's controls in a form extension. Offered in the
+         add-in's dialog, where it can be changed or emptied. -->
+    <AddinResource Include="ExtensionNamePrefix" Value="$(BrandName)" />
+  </ItemGroup>
+</Project>

@@ -413,3 +413,6 @@ BuildProjectResult.err.xml
 BuildProjectResult.xml
 CompileLabels.xml
 *.xref
+
+# Values for one machine only (Directory.Build.props)
+Directory.Build.user.props

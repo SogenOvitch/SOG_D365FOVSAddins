@@ -1,0 +1,66 @@
+<!-- DynamicsVSTools.props: the Finance and Operations assemblies to compile against, and the Visual Studio ones they
+     need. Imported by Directory.Build.props, with DynamicsVSTools.targets after the project's content. Nothing in here
+     depends on where the repository is cloned, on the Visual Studio edition, or on the folder the tools were installed
+     into. -->
+<Project>
+	<PropertyGroup>
+		<!-- $(DynamicsVSTools) is the folder of the Finance and Operations tools for Visual Studio. Their installer sets
+		     the DynamicsVSTools environment variable, which MSBuild reads as a property, and Microsoft's own add-in
+		     targets (Microsoft.Dynamics.Framework.Tools.Extensibility.17.0.targets) use it too. When it is missing or
+		     wrong, DynamicsVSTools.targets looks in the extensions of the Visual Studio that builds, then stops with
+		     an explanation. This file is how it recognises the folder: -->
+		<DynamicsVSToolsMarker>Microsoft.Dynamics.Framework.Tools.Core.17.0.dll</DynamicsVSToolsMarker>
+		<!-- Same version as the Microsoft.VisualStudio.SDK package referenced by VSIX. -->
+		<VsSdkVersion>17.0.32112.339</VsSdkVersion>
+	</PropertyGroup>
+
+	<!-- The Finance and Operations assemblies the projects compile against, all from $(DynamicsVSTools). Compile-only
+	     (Private False): inside Visual Studio the add-ins use the copies the tools have loaded; outside it, a program
+	     loads them from the same folder at run time. Not taken from PackagesLocalDirectory\bin: several are missing
+	     there, and the others are the AOS's build, not the one Visual Studio runs. -->
+	<ItemGroup>
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.AX.Framework.Xlnt.XppCore" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.AX.Framework.Xlnt.XppParser.Pass2" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.AX.Metadata" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.AX.Metadata.Core" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.AX.Metadata.Extensions" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.AX.Metadata.Modeling" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.AX.Metadata.Patterns" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.AX.Metadata.Storage" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.AutomationObjects.17.0" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.Configuration.17.0" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.Core.17.0" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.Extensibility.17.0" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.FormControlExtension.17.0" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.Integration" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.Reports.Build" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.LabelEditor.17.0" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.Labels.Resolvers" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.MetaModel.17.0" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.MetaModel.Core.17.0" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.MetaModel.ModelConverter.17.0" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.Reports.DesignTime.17.0" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.ProjectSupport.17.0" />
+		<DynamicsVSToolsReference Include="Microsoft.Dynamics.Framework.Tools.ProjectSystem.17.0" />
+		<DynamicsVSToolsReference Include="Microsoft.VisualStudio.Modeling.Sdk" />
+
+		<Reference Include="@(DynamicsVSToolsReference)" HintPath="$(DynamicsVSTools)\%(Identity).dll" Private="False" FromDynamicsVSTools="true" />
+	</ItemGroup>
+
+	<!-- Visual Studio's own assemblies, at their Visual Studio 2022 version (17.0) where a project restores them:
+	     Visual Studio 2026 redirects 17.0 to 18.0, but Visual Studio 2022 cannot load a reference to 18.0. D365Addins and
+	     D365Addins.SharedUtils have PackageReferences for them (GeneratePathProperty gives $(PkgXxx)). A project without
+	     them, or not restored yet, compiles against the Visual Studio that builds ($(VsInstallRoot)). -->
+	<ItemGroup>
+		<Reference Include="Microsoft.VisualStudio.Interop">
+			<HintPath>$(VsInstallRoot)\Common7\IDE\PublicAssemblies\Microsoft.VisualStudio.Interop.dll</HintPath>
+			<HintPath Condition="Exists('$(PkgMicrosoft_VisualStudio_Interop)\lib\net472\Microsoft.VisualStudio.Interop.dll')">$(PkgMicrosoft_VisualStudio_Interop)\lib\net472\Microsoft.VisualStudio.Interop.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="Microsoft.VisualStudio.Shell.Framework">
+			<HintPath>$(VsInstallRoot)\Common7\IDE\PublicAssemblies\Microsoft.VisualStudio.Shell.Framework.dll</HintPath>
+			<HintPath Condition="Exists('$(PkgMicrosoft_VisualStudio_Shell_Framework)\lib\net472\Microsoft.VisualStudio.Shell.Framework.dll')">$(PkgMicrosoft_VisualStudio_Shell_Framework)\lib\net472\Microsoft.VisualStudio.Shell.Framework.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+	</ItemGroup>
+</Project>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <!-- Where the commands of this package appear. The package only declares a submenu and a placeholder for a
+       dynamic list; the entries of the list are the add-ins found at run time (SolutionExplorerMenu.cs).
+       The submenu text names a value of Branding.props: Branding.targets compiles a copy of this file, with the value
+       in it, from obj\<Configuration>\Branding. -->
+
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+
+  <Commands package="guidAddinsPackage">
+    <Menus>
+      <!-- Hidden until the package says otherwise (SolutionExplorerMenu.OnQuerySubMenu, which Visual Studio does call
+           for a submenu): it is shown on Finance and Operations projects only. -->
+      <Menu guid="guidAddinsCmdSet" id="AddinsMenu" priority="0x0100" type="Menu">
+        <Parent guid="guidAddinsCmdSet" id="AddinsContextGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>$(BrandMenuCaption)</ButtonText>
+        </Strings>
+      </Menu>
+    </Menus>
+
+    <Groups>
+      <!-- The group that carries the submenu. Its first home is the project node's context menu;
+           CommandPlacements below adds the folder and item menus. -->
+      <Group guid="guidAddinsCmdSet" id="AddinsContextGroup" priority="0x0700">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_PROJNODE" />
+      </Group>
+      <Group guid="guidAddinsCmdSet" id="AddinsGroup" priority="0x0100">
+        <Parent guid="guidAddinsCmdSet" id="AddinsMenu" />
+      </Group>
+    </Groups>
+
+    <Buttons>
+      <!-- DynamicItemStart: Visual Studio asks for this id, then the next ones, until the package says there is
+           no more. One entry per add-in. -->
+      <Button guid="guidAddinsCmdSet" id="cmdidFirstAddin" priority="0x0100" type="Button">
+        <Parent guid="guidAddinsCmdSet" id="AddinsGroup" />
+        <CommandFlag>DynamicItemStart</CommandFlag>
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>TextChanges</CommandFlag>
+        <Strings>
+          <ButtonText>No add-in found</ButtonText>
+        </Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+
+  <CommandPlacements>
+    <!-- A folder of a project. -->
+    <CommandPlacement guid="guidAddinsCmdSet" id="AddinsContextGroup" priority="0x0700">
+      <Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_FOLDERNODE" />
+    </CommandPlacement>
+    <!-- An element of a project (a class, a table...). -->
+    <CommandPlacement guid="guidAddinsCmdSet" id="AddinsContextGroup" priority="0x0700">
+      <Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_ITEMNODE" />
+    </CommandPlacement>
+  </CommandPlacements>
+
+  <Symbols>
+    <GuidSymbol name="guidAddinsPackage" value="{6f912369-c0da-4b30-8972-a048c4c58dcd}" />
+
+    <!-- Keep in step with SolutionExplorerMenu.cs. The add-ins take the ids from cmdidFirstAddin upwards,
+         so every other id stays above 0x1000. -->
+    <GuidSymbol name="guidAddinsCmdSet" value="{cc9dd065-8863-44ea-89e4-af321e72ede4}">
+      <IDSymbol name="cmdidFirstAddin" value="0x0100" />
+      <IDSymbol name="AddinsMenu" value="0x1000" />
+      <IDSymbol name="AddinsContextGroup" value="0x1010" />
+      <IDSymbol name="AddinsGroup" value="0x1020" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>

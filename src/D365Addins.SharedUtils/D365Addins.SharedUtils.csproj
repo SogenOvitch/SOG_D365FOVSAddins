@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The code the add-ins share (namespace D365Addins.SharedUtils): installation components, designer documents,
+       metadata, lookups, reports, UI and Visual Studio helpers. It builds on its own here, so that other add-ins and
+       tools can reference it. D365Addins does not reference this project: it compiles these files itself, linked
+       (<Compile Include="..\D365Addins.SharedUtils\**\*.cs">). -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>D365Addins.SharedUtils</RootNamespace>
+    <AssemblyName>D365Addins.SharedUtils</AssemblyName>
+    <!-- C# 7.3 on purpose: D365Addins is an old-style project whose compiler stops at 7.3, and it compiles these
+         files. No newer syntax here. -->
+    <LangVersion>7.3</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <!-- Packages are referenced for their assemblies only (build\DynamicsVSTools.targets). -->
+    <UsePackageAnalyzers>false</UsePackageAnalyzers>
+  </PropertyGroup>
+
+  <!-- The same references as D365Addins. The Finance and Operations tools and Visual Studio's assemblies come from
+       Directory.Build.props, for every project of the solution. -->
+  <ItemGroup>
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Visual Studio 2022's copies of two Visual Studio assemblies, so that the code loads in 2022 and 2026: only
+         downloaded, the references are in build\DynamicsVSTools.props ($(PkgXxx)). -->
+    <PackageReference Include="Microsoft.VisualStudio.Interop" Version="$(VsSdkVersion)" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.VisualStudio.Shell.Framework" Version="$(VsSdkVersion)" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The libraries. D365Addins has the same list: keep the versions equal. A tool that references this project needs
+         the packages too (they are not copied with it). -->
+    <PackageReference Include="WizardKit" Version="1.1.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="WizardKit.Templates" Version="1.1.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="D365KnowledgeBase.Devbox" Version="1.1.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="D365KnowledgeBase.Labels" Version="1.4.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="D365KnowledgeBase.Reports" Version="1.10.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="D365KnowledgeBase.XppCodeGen" Version="1.1.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="D365KnowledgeBase.XppTemplate" Version="1.0.0" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

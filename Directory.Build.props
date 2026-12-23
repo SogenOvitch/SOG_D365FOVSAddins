@@ -1,0 +1,26 @@
+<!-- Directory.Build.props: imported by every project of the solution, before the project's own content.
+     No path in here depends on where the repository is cloned, on the Visual Studio edition, or on the folder the
+     Finance and Operations tools were installed into. -->
+<Project>
+	<!-- Optional and not committed (.gitignore): values for this machine only, e.g.
+	     <Project><PropertyGroup><DynamicsVSTools>D:\...\Extensions\abcd1234.xyz</DynamicsVSTools></PropertyGroup></Project>
+	     DynamicsVSTools: where the Finance and Operations tools are, when they are not found (build\DynamicsVSTools.targets).
+	     LocalWizardKit: a WizardKit folder to build against instead of its packages (build\LocalWizardKit.targets). -->
+	<Import Project="$(MSBuildThisFileDirectory)Directory.Build.user.props" Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.user.props')" />
+
+	<!-- The names shown to the user (add-in captions, extension name, publisher...). build\Branding.targets applies them. -->
+	<Import Project="$(MSBuildThisFileDirectory)Branding.props" />
+
+	<!-- The Finance and Operations and Visual Studio references (build\DynamicsVSTools.targets goes with it, from
+	     Directory.Build.targets). -->
+	<Import Project="$(MSBuildThisFileDirectory)build\DynamicsVSTools.props" />
+
+	<!-- What the add-ins use besides. -->
+	<ItemGroup>
+		<Reference Include="PresentationCore" />
+		<Reference Include="PresentationFramework" />
+		<Reference Include="System" />
+		<Reference Include="System.ComponentModel.Composition" />
+		<Reference Include="WindowsBase" />
+	</ItemGroup>
+</Project>
