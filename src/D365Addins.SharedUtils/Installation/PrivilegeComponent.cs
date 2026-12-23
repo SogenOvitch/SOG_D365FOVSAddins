@@ -32,7 +32,7 @@ namespace D365Addins.SharedUtils
 
         public override async Task InstallAsync()
         {
-            var privilege = MetaModelUtils.MetaModelService.GetSecurityPrivilege(menuItemName);
+            var privilege = MetaModelUtils.MetaModelService.GetSecurityPrivilege(privilegeName);
 
             if (privilege == null)
             {
