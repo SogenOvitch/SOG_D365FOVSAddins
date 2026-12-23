@@ -5,6 +5,12 @@
      The package references stay as they are: only the two assemblies they bring are replaced, for the compiler and for
      the merge (MergePackages.targets). -->
 <Project>
+  <!-- Visual Studio looks at this solution's files only: without this it would call the project up to date after a change in
+       WizardKit, and not build. -->
+  <PropertyGroup Condition="'$(LocalWizardKit)' != ''">
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+
   <Target Name="UseLocalWizardKit" BeforeTargets="ResolveAssemblyReferences" Condition="'$(LocalWizardKit)' != ''">
     <PropertyGroup>
       <_WizardKitProject>$(LocalWizardKit)\WizardKit.Templates\WizardKit.Templates.csproj</_WizardKitProject>
