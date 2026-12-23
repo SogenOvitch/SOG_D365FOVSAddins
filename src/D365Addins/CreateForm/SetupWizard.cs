@@ -89,10 +89,10 @@ namespace D365Addins.CreateForm
                 new MenuItemDisplayComponent(project, _namePage.TechnicalName,
                     MenuItemObjectType.Form, _namePage.TechnicalName,
                     "@" + labelFile.LabelFileId + ":" + _namePage.LabelId),
-                new PriviledgeComponent(project, _namePage.TechnicalName + "View", _namePage.TechnicalName,
+                new PrivilegeComponent(project, _namePage.TechnicalName + "View", _namePage.TechnicalName,
                     EntryPointType.MenuItemDisplay, AccessGrant.ConstructGrantRead(),
                     "@" + labelFile.LabelFileId + ":" + _namePage.LabelId + "View"),
-                new PriviledgeComponent(project, _namePage.TechnicalName + "Maintain", _namePage.TechnicalName,
+                new PrivilegeComponent(project, _namePage.TechnicalName + "Maintain", _namePage.TechnicalName,
                     EntryPointType.MenuItemDisplay, AccessGrant.ConstructGrantDelete(),
                     "@" + labelFile.LabelFileId + ":" + _namePage.LabelId + "Maintain"),
             });

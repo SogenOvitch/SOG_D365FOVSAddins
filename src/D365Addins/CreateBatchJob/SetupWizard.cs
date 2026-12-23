@@ -95,7 +95,7 @@ namespace D365Addins.CreateBatchJob
                 new MenuItemActionComponent(project, _namePage.TechnicalName,
                     MenuItemObjectType.Class, _controllerPage.TechnicalName,
                     "@" + labelFile.LabelFileId + ":" + _namePage.LabelId),
-                new PriviledgeComponent(project, _namePage.TechnicalName + "Maintain", _namePage.TechnicalName,
+                new PrivilegeComponent(project, _namePage.TechnicalName + "Maintain", _namePage.TechnicalName,
                     EntryPointType.MenuItemAction, AccessGrant.ConstructGrantDelete(),
                     "@" + labelFile.LabelFileId + ":" + _namePage.LabelId + "Maintain"),
             };

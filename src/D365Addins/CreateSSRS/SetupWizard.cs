@@ -106,7 +106,7 @@ namespace D365Addins.CreateSSRS
                 new MenuItemOutputComponent(project, _namePage.TechnicalName,
                     MenuItemObjectType.Class, _controllerPage.TechnicalName,
                     "@" + labelFile.LabelFileId + ":" + _namePage.LabelId),
-                new PriviledgeComponent(project, _namePage.TechnicalName + "View", _namePage.TechnicalName,
+                new PrivilegeComponent(project, _namePage.TechnicalName + "View", _namePage.TechnicalName,
                     EntryPointType.MenuItemOutput, AccessGrant.ConstructGrantRead(),
                     "@" + labelFile.LabelFileId + ":" + _namePage.LabelId + "View"),
             };

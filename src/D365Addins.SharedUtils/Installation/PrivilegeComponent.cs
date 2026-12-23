@@ -10,20 +10,20 @@ using WizardKit.Templates;
 
 namespace D365Addins.SharedUtils
 {
-    public sealed class PriviledgeComponent : InstallationComponent
+    public sealed class PrivilegeComponent : InstallationComponent
     {
         private readonly D365Project project;
-        private readonly string priviledgeName;
+        private readonly string privilegeName;
         private readonly string menuItemName;
         private readonly EntryPointType menuItemType;
         private readonly AccessGrant grant;
         private readonly string label;
 
-        public PriviledgeComponent(D365Project project, string priviledgeName, string menuItemName, EntryPointType menuItemType, AccessGrant grant, string label)
-            : base("Priviledge " + priviledgeName)
+        public PrivilegeComponent(D365Project project, string privilegeName, string menuItemName, EntryPointType menuItemType, AccessGrant grant, string label)
+            : base("Privilege " + privilegeName)
         {
             this.project = project;
-            this.priviledgeName = priviledgeName;
+            this.privilegeName = privilegeName;
             this.menuItemName = menuItemName;
             this.menuItemType = menuItemType;
             this.grant = grant;
@@ -32,13 +32,13 @@ namespace D365Addins.SharedUtils
 
         public override async Task InstallAsync()
         {
-            var priviledge = MetaModelUtils.MetaModelService.GetSecurityPrivilege(menuItemName);
+            var privilege = MetaModelUtils.MetaModelService.GetSecurityPrivilege(menuItemName);
 
-            if (priviledge == null)
+            if (privilege == null)
             {
-                priviledge = new AxSecurityPrivilege()
+                privilege = new AxSecurityPrivilege()
                 {
-                    Name = priviledgeName,
+                    Name = privilegeName,
                     EntryPoints = new Microsoft.Dynamics.AX.Metadata.Core.Collections.KeyedObjectCollection<AxSecurityEntryPointReference>
                     {
                         new AxSecurityEntryPointReference()
@@ -53,12 +53,12 @@ namespace D365Addins.SharedUtils
                 };
                 var modelSaveInfo = new ModelSaveInfo(project.ModelInfo.AxModelInfo);
 
-                MetaModelUtils.MetaModelService.CreateSecurityPrivilege(priviledge, modelSaveInfo);
+                MetaModelUtils.MetaModelService.CreateSecurityPrivilege(privilege, modelSaveInfo);
             }
 
             project.VSProjectNode.AddModelElementsToProject(new List<MetadataReference>()
             {
-                new MetadataReference(priviledge.Name, priviledge.GetType())
+                new MetadataReference(privilege.Name, privilege.GetType())
             });
         }
     }
