@@ -90,8 +90,8 @@ Explorer menu does not depend on this.
 ## On the development machine
 
 The add-in project copies its DLL into the Finance and Operations extension's `AddinExtensions` folder after each
-build. When the package finds it there it does not register its own folder, otherwise every add-in would be listed
-twice.
+build inside Visual Studio. When the package finds it there it does not register its own folder, otherwise every add-in
+would be listed twice.
 
 ## Files
 
