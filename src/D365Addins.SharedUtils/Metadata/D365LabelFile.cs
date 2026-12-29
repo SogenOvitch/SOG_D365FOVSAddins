@@ -1,4 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using D365KnowledgeBase.Labels;
+
+using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace D365Addins.SharedUtils
@@ -12,6 +15,13 @@ namespace D365Addins.SharedUtils
         public string Reference(string labelId)
         {
             return "@" + LabelFileId + ":" + labelId;
+        }
+
+        /// <summary>The ID of the label a full reference names, or null when it is one of another file.</summary>
+        public string IdOf(string reference)
+        {
+            return LabelReference.TryParse(reference, out string file, out string labelId)
+                && string.Equals(file, LabelFileId, StringComparison.OrdinalIgnoreCase) ? labelId : null;
         }
 
         /// <summary>Whether the label is in the file, in any language.</summary>

@@ -30,9 +30,20 @@ namespace D365Addins.SharedUtils
             ExistingRule = ExistingArtifactRule.Reuse;
         }
 
+        /// <summary>A label of another file, used as it is: there is nothing to write.</summary>
+        /// <param name="reference">Its full reference: <c>@SYS7149</c>, <c>@OtherLabels:MyReport</c>.</param>
+        public LabelComponent(string reference)
+            : base("Label", reference)
+        {
+            texts = new List<LanguageEntry>();
+            ExistingRule = ExistingArtifactRule.Reuse;
+        }
+
         /// <summary>True when nothing is left to write.</summary>
         public override bool CheckExists()
         {
+            if (labelFile == null) return true;
+
             return texts.Count == 0
                 ? labelFile.Contains(labelId)
                 : texts.All(text => LanguageOf(text)?.Find(labelId) != null);
@@ -40,6 +51,8 @@ namespace D365Addins.SharedUtils
 
         public override Task GenerateAsync()
         {
+            if (labelFile == null) return Task.CompletedTask;
+
             foreach (var text in texts)
             {
                 var language = LanguageOf(text) ?? throw new InvalidOperationException(

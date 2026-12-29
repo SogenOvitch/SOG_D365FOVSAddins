@@ -45,7 +45,7 @@ namespace D365Addins.CreateSSRS
 
             AddNamePage("Report name",
                 "Start it with your own prefix, if you use one. The names of all generated artifacts will start with it.",
-                typeof(AxReport), "An SSRS report");
+                typeof(AxReport), "An SSRS report", LabelRows.LabelFile);
             if (MetaModelUtils.CurrentMenuItemTarget != null)
             {
                 _menuItemTarget = new DesignerTargetFieldSet<IMenuItemTarget>(MetaModelUtils.CurrentMenuItemTarget);
@@ -59,7 +59,7 @@ namespace D365Addins.CreateSSRS
             _providerPage.Entered += (s, e) => _providerPage.SuggestTableName(NamePage.TechnicalName, "Tmp");
 
             _controllerPage = AddClassPage("Controller",
-                "Name the controller class, and the menu item and security privilege that will be used to run the report.",
+                "Name the controller class, the menu item and the security privilege used to run the report, and choose their label.",
                 "Controller");
             _menuItem = new MenuItemFieldSet(
                 new PrivilegeField("View", hint: "Users will need this privilege to run the report."))
@@ -70,6 +70,10 @@ namespace D365Addins.CreateSSRS
             };
             _menuItem.InsertInto(_controllerPage, _controllerPage.RowAfter(_controllerPage.TechnicalNameBox));
             _menuItem.Follow(NamePage.TechnicalNameBox);
+
+            // The label goes with the menu item, and its languages fill the bottom of the page.
+            NamePage.LabelFields.InsertInto(_controllerPage, _controllerPage.RowAfter(_menuItem.MenuItemNameBox));
+            NamePage.LabelFields.AddLanguages();
 
             // ---- Lookups --------------------------------------------------------
             Lookups.Attach(_providerPage.Grid, _providerPage.TypeColumn,

@@ -27,7 +27,9 @@ namespace D365Addins.SharedUtils
     {
         private readonly Task<List<LabelSearchFile>> labelFiles;
         private List<string> languages;
-        private LabelResolver resolver;
+
+        /// <summary>By language. A label file is read once.</summary>
+        private readonly Dictionary<string, LabelResolver> resolvers = new Dictionary<string, LabelResolver>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Searches the label files of <see cref="MetaModelUtils.MetadataProvider"/>: call MetaModelUtils.Init first.</summary>
         public LabelSearchEngine()
@@ -69,12 +71,19 @@ namespace D365Addins.SharedUtils
         /// </summary>
         public string TextOf(string reference)
         {
-            if (resolver == null)
+            return TextOf(reference, LabelLanguages.Base);
+        }
+
+        /// <summary>The same in another language.</summary>
+        public string TextOf(string reference, string language)
+        {
+            if (!resolvers.TryGetValue(language, out LabelResolver resolver))
             {
                 try
                 {
-                    resolver = new LabelResolver(LabelLanguages.Base, LabelFiles(LabelLanguages.Base)
+                    resolver = new LabelResolver(language, LabelFiles(language)
                         .Select(file => new KeyValuePair<string, string>(file.LabelFileId, file.Path)));
+                    resolvers.Add(language, resolver);
                 }
                 catch (Exception)
                 {

@@ -22,6 +22,11 @@ namespace D365Addins.SharedUtils
         /// <summary>The pages that name a class, in order: a class cannot take the name of one before it.</summary>
         private readonly List<MetadataPage> classPages = new List<MetadataPage>();
 
+        private LabelSearchEngine labels;
+
+        /// <summary>The labels of every model, for the lookups and the checks of all the pages.</summary>
+        protected LabelSearchEngine Labels => labels ?? (labels = new LabelSearchEngine());
+
         protected NameProjectLabelPage NamePage { get; private set; }
         protected ReviewAndGeneratePage ReviewPage { get; private set; }
 
@@ -57,13 +62,19 @@ namespace D365Addins.SharedUtils
         /// <param name="nameCaption">Such as "Report name".</param>
         /// <param name="elementType">The root metadata type of the element the name is for.</param>
         /// <param name="description">The kind of element, with its article, to begin a sentence: "An SSRS report".</param>
-        protected NameProjectLabelPage AddNamePage(string nameCaption, string nameHint, Type elementType, string description)
+        /// <param name="labelRows">
+        /// The rows about the label to put on it. The wizard places the others on a later page
+        /// (<see cref="NameProjectLabelPage.LabelFields"/>). With none, there is no label file to choose, and the label
+        /// has to exist: <see cref="Label()"/> is then of no use, <see cref="LabelReference"/> still is.
+        /// </param>
+        protected NameProjectLabelPage AddNamePage(string nameCaption, string nameHint, Type elementType, string description,
+                                                   LabelRows labelRows = LabelRows.All)
         {
-            NamePage = new NameProjectLabelPage(nameCaption)
+            NamePage = new NameProjectLabelPage(nameCaption, labelRows)
             {
                 ProjectDisplayMember = "Name",
                 LabelFileDisplayMember = "LabelFileId",
-                DataSource = new LabelDataSource(),
+                DataSource = new LabelDataSource(Labels),
                 NoLabelFileMessage = LabelDataSource.NoLabelFileMessage,
                 TechnicalNameCheck = NameCheck(elementType, description),
             };
@@ -72,6 +83,7 @@ namespace D365Addins.SharedUtils
                 "By default, the project you right-clicked, or the startup project of the solution.");
             NamePage.SetProjects(MetaModelUtils.Projects);
             NamePage.SelectedProject = MetaModelUtils.PreferredProject;
+            Lookups.Attach(NamePage.LabelIdBox, LabelLookup());
 
             Pages.Add(NamePage);
             return NamePage;
@@ -110,12 +122,10 @@ namespace D365Addins.SharedUtils
             page.Leaving += (s, e) => MetaModelUtils.CheckTypes(e, page, MetaModelUtils.IsDataType,
                                                                 "a base type, an extended data type or a base enum");
 
-            var labels = new LabelSearchEngine();
-            page.LabelTextOf = labels.TextOf;
+            page.LabelTextOf = Labels.TextOf;
             page.LabelIdOfType = DataTypeLabels.ReferenceOf;
             page.ShowLabels = true;
-            Lookups.Attach(page.Grid, page.LabelIdColumn, new LabelLookupProvider(labels, labels.Languages,
-                () => labels.FindLanguage(NameProjectLabelPage.PrimaryLanguage)));
+            Lookups.Attach(page.Grid, page.LabelIdColumn, LabelLookup());
 
             return page;
         }
@@ -143,25 +153,47 @@ namespace D365Addins.SharedUtils
             return ElementNameCheck.For(() => SelectedProject, elementType, description);
         }
 
-        /// <summary>Reference to the label of the first page, or to one named after it with a suffix.</summary>
-        protected string LabelReference(string suffix = null)
+        private LabelLookupProvider LabelLookup()
         {
-            return SelectedLabelFile.Reference(NamePage.LabelId + suffix);
+            return new LabelLookupProvider(Labels, Labels.Languages, () => Labels.FindLanguage(NameProjectLabelPage.PrimaryLanguage));
         }
 
-        /// <summary>The label of the first page.</summary>
+        /// <summary>The ID of the label in the label file chosen; null when it is one of another file.</summary>
+        private string OwnLabelId => D365KnowledgeBase.Labels.LabelReference.IsReference(NamePage.LabelId)
+            ? SelectedLabelFile?.IdOf(NamePage.LabelId)
+            : NamePage.LabelId;
+
+        /// <summary>
+        /// The ID of a label that goes with the one chosen. It is created in the label file chosen, so when the label
+        /// is one of another file, it is named after the element.
+        /// </summary>
+        private string CompanionLabelId(string suffix)
+        {
+            return (OwnLabelId ?? NamePage.TechnicalName) + suffix;
+        }
+
+        /// <summary>Reference to the label chosen, or to the one that goes with it under that suffix.</summary>
+        protected string LabelReference(string suffix = null)
+        {
+            if (!string.IsNullOrEmpty(suffix)) return SelectedLabelFile.Reference(CompanionLabelId(suffix));
+            return OwnLabelId == null ? NamePage.LabelId : SelectedLabelFile.Reference(OwnLabelId);
+        }
+
+        /// <summary>The label chosen.</summary>
         protected LabelComponent Label()
         {
-            return new LabelComponent(SelectedProject, SelectedLabelFile, NamePage.LabelId, NamePage.Languages, NamePage.LabelDescription);
+            return OwnLabelId == null
+                ? new LabelComponent(NamePage.LabelId)
+                : new LabelComponent(SelectedProject, SelectedLabelFile, OwnLabelId, NamePage.Languages, NamePage.LabelDescription);
         }
 
         /// <summary>
-        /// A label named after the one of the first page with <paramref name="idSuffix"/>, its texts followed by
+        /// A label that goes with the one chosen: named after it with <paramref name="idSuffix"/>, its texts followed by
         /// <paramref name="textSuffix"/>.
         /// </summary>
         protected LabelComponent Label(string idSuffix, string textSuffix)
         {
-            return new LabelComponent(SelectedProject, SelectedLabelFile, NamePage.LabelId + idSuffix,
+            return new LabelComponent(SelectedProject, SelectedLabelFile, CompanionLabelId(idSuffix),
                 NamePage.LanguagesWithConcat(suffix: textSuffix), NamePage.LabelDescription);
         }
 

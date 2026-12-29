@@ -114,10 +114,14 @@ The four wizards share these pages.
 - **Before you begin.** What the wizard needs, what it creates, and what is left to you. *Don't show this page again*
   skips it from the next time on; **Back** still leads to it.
 - **Name, project and label.** A technical name, the project (the one you right-clicked, or the startup project), the
-  label file, and the label text in each language of that file (en-US is required). The label ID follows the technical
-  name until you change it. A label that already exists shows its texts and is reused.
+  label file, and the label text in each language of that file (en-US is required). In Create SSRS, the label ID and its
+  texts are on the *Controller* page.
 - **Review and generate.** The list of what will be created. Nothing is written before you click **Generate**; each line
   then shows its status and message, and the log can be exported.
+
+**Label ID** follows the technical name until you change it, and the wizard creates that label. To use one that exists, pick
+it in the lookup or type its ID: its texts are shown and it is reused. A label of another file is given by its full
+reference, such as `@SYS7149`.
 
 **Names are checked on their page.** A name that X++ does not accept, or that another model already uses, is refused.
 
@@ -133,14 +137,14 @@ entered is kept.
 Creates:
 
 - the form, with its caption
-- a table, if you tick *Create table ?*, as the data source of the form
+- a table, if you tick *Create table*, as the data source of the form
 - the display menu item
 - the *View* and *Maintain* privileges on it
 - the labels of the form and of the privileges
 
 The *Menu item and security* page suggests the names of the menu item and of the privileges.
 
-![The components Create Form is about to install](screenshots/create-form-components.png)
+![What Create Form is about to generate](screenshots/create-form-components.png)
 
 Follow it with [Auto Fill Pattern Design](#auto-fill-pattern-design) on the new form to get its controls.
 
@@ -158,9 +162,9 @@ Creates a job on the SysOperation framework:
 A page for each class suggests its name from the name of the job. The *Controller* page also names the menu item and the
 privilege.
 
-![The contract page, with the suggested class name](screenshots/create-batch-contract.png)
+![The data contract page, with the suggested class name](screenshots/create-batch-contract.png)
 
-![The components Create Batch Job is about to install](screenshots/create-batch-components.png)
+![What Create Batch Job is about to generate](screenshots/create-batch-components.png)
 
 ### Create EDT
 
@@ -178,7 +182,7 @@ Creates an extended data type of any kind: String, Integer, Int64, Real, Enum, D
 Creates a report from its parameters and its data, without leaving the wizard:
 
 - the data contract class, one member for each parameter; *Visible* decides whether the report shows it
-- the temporary table, if you tick *Create table ?*
+- the temporary table, if you tick *Create table*
 - the data provider class, one dataset for each table you list
 - the report, with its datasets and parameters and a first precision design holding a title
 - the controller class
@@ -186,7 +190,7 @@ Creates a report from its parameters and its data, without leaving the wizard:
 - the labels
 
 The *Type* and *Table* columns have lookups: data types for the contract, tables for the data provider. The *Controller*
-page also names the menu item and the privilege.
+page also names the menu item and the privilege, and chooses their label.
 
 **A label for each parameter** (optional, with a lookup): *Label ID* takes a label that exists, such as `@SYS7149`, and shows
 its en-US text. A type that has a label proposes it, in grey: the report dialog shows that one without any code. Choose
@@ -195,11 +199,13 @@ another, and the parameter gets it in the data contract class.
 **Query** (optional, with a lookup) lets users filter the data in the report dialog: the data provider class gets the
 query and a `processReport()` that runs it, and the datasets of the report get their dynamic filter.
 
-![The data contract page: the parameters of the report](screenshots/create-ssrs-contract.png)
+![The data contract page: the parameters of the report and their labels](screenshots/create-ssrs-contract.png)
 
-![The data provider page: the table to create and the datasets](screenshots/create-ssrs-provider.png)
+![The data provider page: the query, the table to create and the datasets](screenshots/create-ssrs-provider.png)
 
-![The components Create SSRS is about to install](screenshots/create-ssrs-components.png)
+![The controller page: the menu item, the label with its texts, and the privilege](screenshots/create-ssrs-controller.png)
+
+![What Create SSRS is about to generate](screenshots/create-ssrs-components.png)
 
 ### Auto Fill Pattern Design
 
