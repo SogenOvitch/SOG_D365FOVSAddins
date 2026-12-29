@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -15,6 +16,7 @@ namespace D365Addins.SharedUtils
     /// against the metadata. A wizard puts its pages together in <see cref="WizardControl.BuildPages"/> with the
     /// Add...Page methods, and says what to generate in <see cref="BuildArtifacts"/>.
     /// </summary>
+    [DesignerCategory("Code")]
     public abstract class ElementWizard : WizardControl
     {
         /// <summary>The pages that name a class, in order: a class cannot take the name of one before it.</summary>
