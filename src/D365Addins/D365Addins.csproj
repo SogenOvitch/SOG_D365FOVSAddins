@@ -56,28 +56,20 @@
     <Compile Include="CreateBatchJob\AddinService.cs" />
     <Compile Include="CreateBatchJob\DesignerContextMenuAddIn.cs" />
     <Compile Include="CreateBatchJob\MainMenuAddIn.cs" />
-    <Compile Include="CreateBatchJob\SetupWizard.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
+    <Compile Include="CreateBatchJob\SetupWizard.cs" />
     <Compile Include="CreateEDT\AddinService.cs" />
     <Compile Include="CreateEDT\DesignerContextMenuAddIn.cs" />
     <Compile Include="CreateEDT\EdtPage.cs" />
     <Compile Include="CreateEDT\MainMenuAddIn.cs" />
-    <Compile Include="CreateEDT\SetupWizard.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
+    <Compile Include="CreateEDT\SetupWizard.cs" />
     <Compile Include="CreateForm\AddinService.cs" />
     <Compile Include="CreateForm\DesignerContextMenuAddIn.cs" />
     <Compile Include="CreateForm\MainMenuAddIn.cs" />
-    <Compile Include="CreateForm\SetupWizard.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
+    <Compile Include="CreateForm\SetupWizard.cs" />
     <Compile Include="CreateSSRS\AddinService.cs" />
     <Compile Include="CreateSSRS\DesignerContextMenuAddIn.cs" />
     <Compile Include="CreateSSRS\MainMenuAddIn.cs" />
-    <Compile Include="CreateSSRS\SetupWizard.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
+    <Compile Include="CreateSSRS\SetupWizard.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
