@@ -188,6 +188,10 @@ Creates a report from its parameters and its data, without leaving the wizard:
 The *Type* and *Table* columns have lookups: data types for the contract, tables for the data provider. The *Controller*
 page also names the menu item and the privilege.
 
+**A label for each parameter** (optional, with a lookup): *Label ID* takes a label that exists, such as `@SYS7149`, and shows
+its en-US text. A type that has a label proposes it, in grey: the report dialog shows that one without any code. Choose
+another, and the parameter gets it in the data contract class.
+
 **Query** (optional, with a lookup) lets users filter the data in the report dialog: the data provider class gets the
 query and a `processReport()` that runs it, and the datasets of the report get their dynamic filter.
 

@@ -203,6 +203,9 @@
     <Compile Include="..\D365Addins.SharedUtils\Metadata\D365Project.cs">
       <Link>SharedUtils\Metadata\D365Project.cs</Link>
     </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\DataTypeLabels.cs">
+      <Link>SharedUtils\Metadata\DataTypeLabels.cs</Link>
+    </Compile>
     <Compile Include="..\D365Addins.SharedUtils\Metadata\EdtKind.cs">
       <Link>SharedUtils\Metadata\EdtKind.cs</Link>
     </Compile>
@@ -268,6 +271,7 @@
     </Compile>
     <Compile Include="..\D365Addins.SharedUtils\UI\ElementWizard.cs">
       <Link>SharedUtils\UI\ElementWizard.cs</Link>
+      <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="..\D365Addins.SharedUtils\UI\OkCancelSkipWindow.cs">
       <Link>SharedUtils\UI\OkCancelSkipWindow.cs</Link>

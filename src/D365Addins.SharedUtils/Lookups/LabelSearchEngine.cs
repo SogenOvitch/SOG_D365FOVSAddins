@@ -27,6 +27,7 @@ namespace D365Addins.SharedUtils
     {
         private readonly Task<List<LabelSearchFile>> labelFiles;
         private List<string> languages;
+        private LabelResolver resolver;
 
         /// <summary>Searches the label files of <see cref="MetaModelUtils.MetadataProvider"/>: call MetaModelUtils.Init first.</summary>
         public LabelSearchEngine()
@@ -60,6 +61,28 @@ namespace D365Addins.SharedUtils
         public string FindLanguage(string language)
         {
             return KnownLanguages().FirstOrDefault(known => string.Equals(known, language, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// The en-US text of a label reference (@File:Id, @SYS123), or null when there is no such label. The first call
+        /// waits for the label files to be listed; a label file is read once.
+        /// </summary>
+        public string TextOf(string reference)
+        {
+            if (resolver == null)
+            {
+                try
+                {
+                    resolver = new LabelResolver(LabelLanguages.Base, LabelFiles(LabelLanguages.Base)
+                        .Select(file => new KeyValuePair<string, string>(file.LabelFileId, file.Path)));
+                }
+                catch (Exception)
+                {
+                    // Not kept: SearchAsync fails for the same reason, and its message reaches the lookup.
+                    return null;
+                }
+            }
+            return resolver.Resolve(reference);
         }
 
         public async Task<IReadOnlyList<LabelSearchResult>> SearchAsync(LabelSearchQuery query)

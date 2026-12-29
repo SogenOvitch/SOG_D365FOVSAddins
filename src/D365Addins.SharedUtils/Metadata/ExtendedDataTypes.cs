@@ -66,10 +66,7 @@ namespace D365Addins.SharedUtils
         /// </summary>
         public static AxEdt Read(string name)
         {
-            if (!MetadataSearch.Exists(name, typeof(AxEdt))) return null;
-
-            name = name.Trim();
-            return MetaModelUtils.MetaModelService.GetExtendedDataType(name) ?? StaticMetaModelService.GetExtendedDataType(name);
+            return MetadataSearch.Read<AxEdt>(name);
         }
 
         /// <summary>

@@ -1,5 +1,4 @@
 ﻿using Microsoft.Dynamics.AX.Metadata.MetaModel;
-using Microsoft.Dynamics.Framework.Tools.Core;
 
 using System.Collections.Generic;
 
@@ -11,10 +10,7 @@ namespace D365Addins.SharedUtils
         /// <summary>The enum with that name (case ignored), from the models or the kernel (NoYes), or null when there is none.</summary>
         public static AxEnum Read(string name)
         {
-            if (!MetadataSearch.Exists(name, typeof(AxEnum))) return null;
-
-            name = name.Trim();
-            return MetaModelUtils.MetaModelService.GetEnum(name) ?? StaticMetaModelService.GetEnum(name);
+            return MetadataSearch.Read<AxEnum>(name);
         }
 
         /// <summary>

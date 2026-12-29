@@ -52,7 +52,7 @@ namespace D365Addins.CreateSSRS
                 _menuItemTarget.InsertUnderProject(NamePage);
             }
 
-            _contractPage = AddClassPage(new DataContractPage(), "Contract");
+            _contractPage = AddContractPage(new DataContractPage(), "Contract");
 
             _providerPage = AddClassPage(new DataProviderPage { ShowQuery = true, QueryCheck = QuerySearchEngine.Check }, "DP");
             _providerPage.TableFields.TableNameCheck = NameCheck(typeof(AxTable), "A table");
@@ -72,17 +72,12 @@ namespace D365Addins.CreateSSRS
             _menuItem.Follow(NamePage.TechnicalNameBox);
 
             // ---- Lookups --------------------------------------------------------
-            // Type columns: data types on the contract, tables on the provider.
-            Lookups.Attach(_contractPage.Grid, _contractPage.TypeColumn,
-                           new DataTypeLookupProvider(new DataTypeSearchEngine()));
             Lookups.Attach(_providerPage.Grid, _providerPage.TypeColumn,
                            new TableLookupProvider(new TableSearchEngine()));
             Lookups.Attach(_providerPage.QueryBox, new QueryLookupProvider(new QuerySearchEngine()));
 
             // ---- Validation -----------------------------------------------------
-            // Type columns: what was typed has to exist, within what the lookup of the column offers.
-            _contractPage.Leaving += (s, e) => MetaModelUtils.CheckTypes(e, _contractPage, MetaModelUtils.IsDataType,
-                                                          "a base type, an extended data type or a base enum");
+            // Type column: what was typed has to exist, within what its lookup offers.
             _providerPage.Leaving += (s, e) => MetaModelUtils.CheckTypes(e, _providerPage, MetaModelUtils.IsTable, "a table");
 
             AddReviewPage();

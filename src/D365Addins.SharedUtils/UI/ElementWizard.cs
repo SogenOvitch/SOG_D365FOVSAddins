@@ -96,6 +96,28 @@ namespace D365Addins.SharedUtils
             return page;
         }
 
+        /// <summary>
+        /// Adds a data contract page: its class name as <see cref="AddClassPage{TPage}"/> does, and variables whose types
+        /// and labels have a lookup and must exist. A type that carries a label proposes it.
+        /// </summary>
+        protected DataContractPage AddContractPage(DataContractPage page, string suffix)
+        {
+            AddClassPage(page, suffix);
+
+            Lookups.Attach(page.Grid, page.TypeColumn, new DataTypeLookupProvider(new DataTypeSearchEngine()));
+            page.Leaving += (s, e) => MetaModelUtils.CheckTypes(e, page, MetaModelUtils.IsDataType,
+                                                                "a base type, an extended data type or a base enum");
+
+            var labels = new LabelSearchEngine();
+            page.LabelTextOf = labels.TextOf;
+            page.LabelIdOfType = DataTypeLabels.ReferenceOf;
+            page.ShowLabels = true;
+            Lookups.Attach(page.Grid, page.LabelIdColumn, new LabelLookupProvider(labels, labels.Languages,
+                () => labels.FindLanguage(NameProjectLabelPage.PrimaryLanguage)));
+
+            return page;
+        }
+
         /// <summary>The last page, which lists the artifacts and generates them.</summary>
         protected ReviewAndGeneratePage AddReviewPage()
         {

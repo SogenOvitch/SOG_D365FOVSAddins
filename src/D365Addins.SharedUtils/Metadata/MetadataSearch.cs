@@ -122,6 +122,19 @@ namespace D365Addins.SharedUtils
             return models == null ? new ModelInfo[0] : models.ToArray();
         }
 
+        /// <summary>
+        /// The element with that name (case ignored), from the models or the kernel, or null when there is none. Any
+        /// text can be asked about: what cannot be a name is simply not found.
+        /// </summary>
+        public static T Read<T>(string name) where T : class, INamedObject
+        {
+            if (!Exists(name, typeof(T))) return null;
+
+            name = name.Trim();
+            bool isKernel = !ProviderOf(typeof(T)).Exists(name);
+            return Read(new MetadataSearchResult(typeof(T), name, new ModelInfoCollection(), isKernel)) as T;
+        }
+
         /// <summary>Loads the element behind a result: an AxTable, an AxEdtString, an AxEnum...</summary>
         public static INamedObject Read(MetadataSearchResult element)
         {

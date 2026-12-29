@@ -24,9 +24,19 @@ namespace D365Addins.SharedUtils
                 new XppMember(property.Type, property.Name)
                 {
                     DataMemberKey = XppNaming.ToPascalCase(property.Name),
-                    Attributes = new XppAttribute[] { XppAttributes.SysOperationControlVisibility(property.Visible) }
+                    Attributes = AttributesOf(property).ToArray()
                 }
             ));
+        }
+
+        private static IEnumerable<XppAttribute> AttributesOf(DataContractProperty property)
+        {
+            // Without the attribute, the dialog shows the label of the type.
+            if (!property.LabelIsFromType && !string.IsNullOrWhiteSpace(property.LabelId))
+            {
+                yield return XppAttributes.SysOperationLabel(property.LabelId.Trim());
+            }
+            yield return XppAttributes.SysOperationControlVisibility(property.Visible);
         }
     }
 }
