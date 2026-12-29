@@ -1,8 +1,5 @@
-﻿using D365Addins.SharedUtils;
-
+﻿using D365KnowledgeBase.XppCodeGen;
 using D365KnowledgeBase.XppTemplate;
-
-using System.Threading.Tasks;
 
 namespace D365Addins.SharedUtils
 {
@@ -12,17 +9,15 @@ namespace D365Addins.SharedUtils
         private readonly string label;
 
         public SSRSControllerComponent(D365Project project, string className, string reportName, string label)
-            : base(project, className, "Controller class " + className)
+            : base(project, "Controller class", className)
         {
             this.reportName = reportName;
             this.label = label;
         }
 
-        public override async Task InstallAsync()
+        protected override XppClass CreateXppClass()
         {
-            XppClass = Controllers.Ssrs(className, label, reportName);
-
-            await base.InstallAsync();
+            return Controllers.Ssrs(className, label, reportName);
         }
     }
 }

@@ -1,73 +1,51 @@
-﻿using D365Addins.SharedUtils;
-
-using Microsoft.Dynamics.AX.Metadata.MetaModel;
-
-using System.Collections.Generic;
-using System.Threading.Tasks;
-
-using WizardKit.Templates;
+﻿using Microsoft.Dynamics.AX.Metadata.MetaModel;
 
 namespace D365Addins.SharedUtils
 {
-    public sealed class FormComponent : InstallationComponent
+    public sealed class FormComponent : ElementComponent
     {
         private const string ClassDeclarationName = "classDeclaration";
 
-        private readonly D365Project project;
-        private readonly string formName;
         private readonly string caption;
         private readonly string tableName;
 
         public FormComponent(D365Project project, string formName, string caption, string tableName = null)
-            : base("Form " + formName)
+            : base(project, "Form", formName, typeof(AxForm))
         {
-            this.project = project;
-            this.formName = formName;
             this.caption = caption;
             this.tableName = tableName;
         }
 
-        public override async Task InstallAsync()
+        protected override void Write(ModelSaveInfo saveInfo)
         {
-            var form = MetaModelUtils.MetaModelService.GetForm(formName);
-
-            if (form == null)
+            var form = new AxForm()
             {
-                form = new AxForm()
+                Name = Name,
+                Design = new AxFormDesign()
                 {
-                    Name = formName,
-                    Design = new AxFormDesign()
-                    {
-                        Caption = caption,
-                    }
-                };
-
-                // The compiler refuses a form without it ("The 'classDeclaration' is missing from element ...").
-                // The designer adds it to every new form (FormAddRule); an AxForm built in code has none.
-                form.AddMethod(new AxMethod()
-                {
-                    Name = ClassDeclarationName,
-                    Source = ClassDeclaration(formName),
-                });
-
-                if (!string.IsNullOrWhiteSpace(tableName))
-                {
-                    form.AddDataSource(new AxFormDataSourceRoot()
-                    {
-                        Name = tableName,
-                        Table = tableName,
-                    });
+                    Caption = caption,
                 }
+            };
 
-                var modelSaveInfo = new ModelSaveInfo(project.ModelInfo.AxModelInfo);
+            // The compiler refuses a form without it ("The 'classDeclaration' is missing from element ...").
+            // The designer adds it to every new form (FormAddRule); an AxForm built in code has none.
+            form.AddMethod(new AxMethod()
+            {
+                Name = ClassDeclarationName,
+                Source = ClassDeclaration(Name),
+            });
 
-                MetaModelUtils.MetaModelService.CreateForm(form, modelSaveInfo);
+            if (!string.IsNullOrWhiteSpace(tableName))
+            {
+                form.AddDataSource(new AxFormDataSourceRoot()
+                {
+                    Name = tableName,
+                    Table = tableName,
+                });
             }
 
-            project.VSProjectNode.AddModelElementsToProject(new List<MetadataReference>()
-            {
-                new MetadataReference(form.Name, form.GetType())
-            });
+            if (Exists) MetaModelUtils.MetaModelService.UpdateForm(form, saveInfo);
+            else MetaModelUtils.MetaModelService.CreateForm(form, saveInfo);
         }
 
         /// <summary>The class declaration Visual Studio gives a new form.</summary>

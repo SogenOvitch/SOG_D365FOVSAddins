@@ -1,65 +1,44 @@
 ﻿using Microsoft.Dynamics.AX.Metadata.Core.MetaModel;
 using Microsoft.Dynamics.AX.Metadata.MetaModel;
 
-using D365Addins.SharedUtils;
-
-using System.Collections.Generic;
-using System.Threading.Tasks;
-
-using WizardKit.Templates;
-
 namespace D365Addins.SharedUtils
 {
-    public sealed class PrivilegeComponent : InstallationComponent
+    public sealed class PrivilegeComponent : ElementComponent
     {
-        private readonly D365Project project;
-        private readonly string privilegeName;
         private readonly string menuItemName;
         private readonly EntryPointType menuItemType;
         private readonly AccessGrant grant;
         private readonly string label;
 
         public PrivilegeComponent(D365Project project, string privilegeName, string menuItemName, EntryPointType menuItemType, AccessGrant grant, string label)
-            : base("Privilege " + privilegeName)
+            : base(project, "Security privilege", privilegeName, typeof(AxSecurityPrivilege))
         {
-            this.project = project;
-            this.privilegeName = privilegeName;
             this.menuItemName = menuItemName;
             this.menuItemType = menuItemType;
             this.grant = grant;
             this.label = label;
         }
 
-        public override async Task InstallAsync()
+        protected override void Write(ModelSaveInfo saveInfo)
         {
-            var privilege = MetaModelUtils.MetaModelService.GetSecurityPrivilege(privilegeName);
-
-            if (privilege == null)
+            var privilege = new AxSecurityPrivilege()
             {
-                privilege = new AxSecurityPrivilege()
+                Name = Name,
+                EntryPoints = new Microsoft.Dynamics.AX.Metadata.Core.Collections.KeyedObjectCollection<AxSecurityEntryPointReference>
                 {
-                    Name = privilegeName,
-                    EntryPoints = new Microsoft.Dynamics.AX.Metadata.Core.Collections.KeyedObjectCollection<AxSecurityEntryPointReference>
+                    new AxSecurityEntryPointReference()
                     {
-                        new AxSecurityEntryPointReference()
-                        {
-                            Name = menuItemName,
-                            ObjectType = menuItemType,
-                            ObjectName = menuItemName,
-                            Grant = grant,
-                        }
-                    },
-                    Label = label,
-                };
-                var modelSaveInfo = new ModelSaveInfo(project.ModelInfo.AxModelInfo);
+                        Name = menuItemName,
+                        ObjectType = menuItemType,
+                        ObjectName = menuItemName,
+                        Grant = grant,
+                    }
+                },
+                Label = label,
+            };
 
-                MetaModelUtils.MetaModelService.CreateSecurityPrivilege(privilege, modelSaveInfo);
-            }
-
-            project.VSProjectNode.AddModelElementsToProject(new List<MetadataReference>()
-            {
-                new MetadataReference(privilege.Name, privilege.GetType())
-            });
+            if (Exists) MetaModelUtils.MetaModelService.UpdateSecurityPrivilege(privilege, saveInfo);
+            else MetaModelUtils.MetaModelService.CreateSecurityPrivilege(privilege, saveInfo);
         }
     }
 }

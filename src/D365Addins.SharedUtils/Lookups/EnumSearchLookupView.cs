@@ -13,7 +13,7 @@ namespace D365Addins.SharedUtils
     {
         public EnumSearchLookupView()
         {
-            Size = new System.Drawing.Size(520, 330);
+            SetDesignSize(new System.Drawing.Size(520, 330));
             InitGrid(
                 new SearchColumn("Enum Name", "EnumName"),
                 new SearchColumn("Model", "Model", 180));

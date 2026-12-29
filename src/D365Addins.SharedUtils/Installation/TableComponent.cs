@@ -1,25 +1,16 @@
 ﻿using Microsoft.Dynamics.AX.Metadata.Core.MetaModel;
 using Microsoft.Dynamics.AX.Metadata.MetaModel;
 
-using D365Addins.SharedUtils;
-
-using System.Collections.Generic;
-using System.Threading.Tasks;
-
 namespace D365Addins.SharedUtils
 {
-    public sealed class TableComponent : WizardKit.Templates.InstallationComponent
+    public sealed class TableComponent : ElementComponent
     {
-        private readonly D365Project project;
-        private readonly string tableName;
         private readonly TableType tableType;
         private readonly string label;
 
         public TableComponent(D365Project project, string tableName, TableType tableType, string label)
-            : base("Table " + tableName)
+            : base(project, "Table", tableName, typeof(AxTable))
         {
-            this.project = project;
-            this.tableName = tableName;
             this.tableType = tableType;
             this.label = label;
         }
@@ -34,27 +25,17 @@ namespace D365Addins.SharedUtils
         {
         }
 
-        public override async Task InstallAsync()
+        protected override void Write(ModelSaveInfo saveInfo)
         {
-            var table = MetaModelUtils.MetaModelService.GetTable(tableName);
-
-            if (table == null)
+            var table = new AxTable()
             {
-                table = new AxTable()
-                {
-                    Name = tableName,
-                    TableType = tableType,
-                    Label = label,
-                };
-                var modelSaveInfo = new ModelSaveInfo(project.ModelInfo.AxModelInfo);
+                Name = Name,
+                TableType = tableType,
+                Label = label,
+            };
 
-                MetaModelUtils.MetaModelService.CreateTable(table, modelSaveInfo);
-            }
-
-            project.VSProjectNode.AddModelElementsToProject(new List<MetadataReference>()
-            {
-                new MetadataReference(table.Name, table.GetType())
-            });
+            if (Exists) MetaModelUtils.MetaModelService.UpdateTable(table, saveInfo);
+            else MetaModelUtils.MetaModelService.CreateTable(table, saveInfo);
         }
     }
 }

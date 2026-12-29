@@ -1,64 +1,31 @@
 ﻿using Microsoft.Dynamics.AX.Metadata.MetaModel;
 
-using System.Collections.Generic;
-using System.Threading.Tasks;
-
-using WizardKit.Templates;
-
 namespace D365Addins.SharedUtils
 {
-    public class ClassComponent : InstallationComponent
+    public abstract class ClassComponent : ElementComponent
     {
-        public AxClass AxClass { get; protected set; }
+        public AxClass AxClass { get; private set; }
 
-        protected readonly D365Project project;
         protected readonly string className;
 
-        public ClassComponent(D365Project project, string className, string name)
-            : base(name)
+        /// <param name="artifactType">What the class is, such as "Controller class".</param>
+        protected ClassComponent(D365Project project, string artifactType, string className)
+            : base(project, artifactType, className, typeof(AxClass))
         {
-            this.project = project;
             this.className = className;
         }
 
-        protected virtual AxClass CreateClass()
+        protected abstract AxClass CreateClass();
+
+        protected override void Write(ModelSaveInfo saveInfo)
         {
-            return null;
-        }
+            AxClass = CreateClass();
 
-        public override async Task InstallAsync()
-        {
-            AxClass = MetaModelUtils.MetaModelService.GetClass(className);
+            // Without it the report designer sees a class with no attributes: no data set, no contract parameter.
+            XppCompilerMetadata.Populate(AxClass, MetaModelUtils.MetadataProvider);
 
-            if (AxClass != null)
-            {
-                MarkSuccess("Class " + className + " already exists.");
-            }
-            else
-            {
-                AxClass = CreateClass();
-
-                if (AxClass != null)
-                {
-                    // Without it the report designer sees a class with no attributes: no data set, no contract parameter.
-                    XppCompilerMetadata.Populate(AxClass, MetaModelUtils.MetadataProvider);
-
-                    var modelSaveInfo = new ModelSaveInfo(project.ModelInfo.AxModelInfo);
-
-                    MetaModelUtils.MetaModelService.CreateClass(AxClass, modelSaveInfo);
-
-                    MarkSuccess("Generated " + className + ".");
-                }
-                else
-                {
-                    MarkError("CreateClass for " + className + " returned null.");
-                }
-            }
-
-            project.VSProjectNode.AddModelElementsToProject(new List<MetadataReference>()
-            {
-                new MetadataReference(AxClass.Name, AxClass.GetType())
-            });
+            if (Exists) MetaModelUtils.MetaModelService.UpdateClass(AxClass, saveInfo);
+            else MetaModelUtils.MetaModelService.CreateClass(AxClass, saveInfo);
         }
     }
 }

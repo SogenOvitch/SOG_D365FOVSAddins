@@ -1,112 +1,101 @@
-﻿using Microsoft.Dynamics.AX.Metadata.Core.MetaModel;
+﻿using D365Addins.SharedUtils;
+
+using Microsoft.Dynamics.AX.Metadata.Core.MetaModel;
 using Microsoft.Dynamics.AX.Metadata.MetaModel;
 
-using D365Addins.SharedUtils;
-
-using System;
 using System.Collections.Generic;
-using System.IO;
 
-using WizardKit;
 using WizardKit.Templates;
 
 namespace D365Addins.CreateBatchJob
 {
-    internal sealed class SetupWizard : WizardControl
+    internal sealed class SetupWizard : ElementWizard
     {
-        private NameProjectLabelPage _namePage;
         private ClassPage _contractPage;
         private ClassPage _servicePage;
         private ClassPage _controllerPage;
+        private MenuItemFieldSet _menuItem;
         /// <summary>Refers to the menu item where the wizard was started: a button on a form control, an element in a menu; null elsewhere.</summary>
         private DesignerTargetFieldSet<IMenuItemTarget> _menuItemTarget;
-        private InstallationResultPage _resultPage;
 
         protected override void BuildPages()
         {
-            _namePage = new NameProjectLabelPage
-            {
-                ProjectDisplayMember = "Name",
-                LabelFileDisplayMember = "LabelFileId",
-                DataSource = new LabelDataSource()
-            };
-            _namePage.SetProjects(MetaModelUtils.Projects);
-            _namePage.SelectedProject = MetaModelUtils.PreferredProject;
+            AddIntroPage("Create batch job",
+                "Use this wizard to start a SysOperation process, run from its dialog or in batch.",
+                new[]
+                {
+                    "A project for the batch job, in a model that has a label file",
+                },
+                new[]
+                {
+                    "Labels of the batch job and of its privilege",
+                    "Data contract, service and controller classes",
+                    "Action menu item, and the security privilege to run it",
+                },
+                new[]
+                {
+                    "Add the parameters to the data contract class",
+                    "Write the process in process(), in the service class",
+                });
 
+            AddNamePage("Batch job name",
+                "Start it with your own prefix, if you use one. The names of all generated artifacts will start with it.",
+                typeof(AxMenuItemAction), "An action menu item");
             if (MetaModelUtils.CurrentMenuItemTarget != null)
             {
                 _menuItemTarget = new DesignerTargetFieldSet<IMenuItemTarget>(MetaModelUtils.CurrentMenuItemTarget);
-                _menuItemTarget.InsertUnderProject(_namePage);
+                _menuItemTarget.InsertUnderProject(NamePage);
             }
 
-            _contractPage = new ClassPage()
+            _contractPage = AddClassPage("Data contract",
+                "Name the data contract class, which holds the parameters of the batch job.", "Contract");
+            _servicePage = AddClassPage("Service",
+                "Name the service class, which does the work of the batch job.", "Service");
+            _controllerPage = AddClassPage("Controller",
+                "Name the controller class, and the menu item and security privilege that will be used to run the batch job.",
+                "Controller");
+
+            _menuItem = new MenuItemFieldSet(
+                new PrivilegeField("Maintain", hint: "Users will need this privilege to run the batch job."))
             {
-                Caption = "Contract",
-                Description = "Name of the contract class for the report"
+                MenuItemHint = "Users will run the batch job from this action menu item.",
+                MenuItemCheck = NameCheck(typeof(AxMenuItemAction), "An action menu item"),
+                PrivilegeCheck = NameCheck(typeof(AxSecurityPrivilege), "A security privilege"),
             };
-            _contractPage.Entered += (s, e) => _contractPage.SuggestClassName(_namePage.TechnicalName, "Contract");
+            _menuItem.InsertInto(_controllerPage, _controllerPage.RowAfter(_controllerPage.TechnicalNameBox));
+            _menuItem.Follow(NamePage.TechnicalNameBox);
 
-            _servicePage = new ClassPage()
-            {
-                Caption = "Service",
-                Description = "Name of the service class for the report"
-            };
-            _servicePage.Entered += (s, e) => _servicePage.SuggestClassName(_namePage.TechnicalName, "Service");
-
-            _controllerPage = new ClassPage()
-            {
-                Caption = "Controller",
-                Description = "Name of the controller class for the report"
-            };
-            _controllerPage.Entered += (s, e) => _controllerPage.SuggestClassName(_namePage.TechnicalName, "Controller");
-
-            _resultPage = new InstallationResultPage { Runner = new ComponentInstallationRunner() };
-            _resultPage.Entered += (s, e) => RefreshComponents();
-
-            Pages.Add(_namePage);
-            Pages.Add(_contractPage);
-            Pages.Add(_servicePage);
-            Pages.Add(_controllerPage);
-            Pages.Add(_resultPage);
+            AddReviewPage();
         }
 
-        /// <summary>Build the component list from what the previous pages collected.</summary>
-        private void RefreshComponents()
+        protected override List<Artifact> BuildArtifacts()
         {
-            if (_resultPage.HasStarted) return; // never reset a list that is being (or was) installed
+            var project = SelectedProject;
 
-            var project = _namePage.SelectedProject as D365Project;
-            var labelFile = _namePage.SelectedLabelFile as D365LabelFile;
-
-            var components = new List<InstallationComponent>
+            var artifacts = new List<Artifact>
             {
-                // Each component knows how to install itself.
-                new LabelComponent(project, labelFile, _namePage.LabelId,
-                    _namePage.Languages, _namePage.LabelDescription),
-                new LabelComponent(project, labelFile, _namePage.LabelId + "Maintain",
-                    _namePage.LanguagesWithConcat(suffix: " (delete)"), _namePage.LabelDescription, true),
+                // Each one knows how to generate itself.
+                Label(),
+                Label("Maintain", " (delete)"),
                 new EmptyDataContractComponent(project,
                     _contractPage.TechnicalName),
                 new EmptyServiceComponent(project, _servicePage.TechnicalName,
                     _contractPage.TechnicalName),
                 new EmptyControllerComponent(project,
-                    _controllerPage.TechnicalName, _contractPage.TechnicalName, _servicePage.TechnicalName,
-                    "@" + labelFile.LabelFileId + ":" + _namePage.LabelId),
-                new MenuItemActionComponent(project, _namePage.TechnicalName,
-                    MenuItemObjectType.Class, _controllerPage.TechnicalName,
-                    "@" + labelFile.LabelFileId + ":" + _namePage.LabelId),
-                new PrivilegeComponent(project, _namePage.TechnicalName + "Maintain", _namePage.TechnicalName,
-                    EntryPointType.MenuItemAction, AccessGrant.ConstructGrantDelete(),
-                    "@" + labelFile.LabelFileId + ":" + _namePage.LabelId + "Maintain"),
+                    _controllerPage.TechnicalName, _contractPage.TechnicalName, _servicePage.TechnicalName, LabelReference()),
+                new MenuItemActionComponent(project, _menuItem.MenuItemName,
+                    MenuItemObjectType.Class, _controllerPage.TechnicalName, LabelReference()),
+                new PrivilegeComponent(project, _menuItem.Privileges[0].Name, _menuItem.MenuItemName,
+                    EntryPointType.MenuItemAction, AccessGrant.ConstructGrantDelete(), LabelReference("Maintain")),
             };
 
             // After the menu item it points to.
             if (_menuItemTarget != null && _menuItemTarget.Add)
             {
-                components.Add(_menuItemTarget.Target.CreateComponent(project, _namePage.TechnicalName, MenuItemType.Action));
+                artifacts.Add(_menuItemTarget.Target.CreateComponent(SelectedProject, _menuItem.MenuItemName, MenuItemType.Action));
             }
 
-            _resultPage.SetComponents(components);
+            return artifacts;
         }
     }
 }

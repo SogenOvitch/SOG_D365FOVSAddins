@@ -9,7 +9,7 @@ namespace D365Addins.SharedUtils
         private readonly string label;
 
         public EmptyControllerComponent(D365Project project, string className, string contractClass, string serviceClass, string label)
-            : base(project, className, "Controller class " + className)
+            : base(project, "Controller class", className)
         {
             this.contractClass = contractClass;
             this.serviceClass = serviceClass;

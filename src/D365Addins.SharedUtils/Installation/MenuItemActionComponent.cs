@@ -1,59 +1,19 @@
 ﻿using Microsoft.Dynamics.AX.Metadata.Core.MetaModel;
 using Microsoft.Dynamics.AX.Metadata.MetaModel;
 
-using D365Addins.SharedUtils;
-
-using System.Collections.Generic;
-using System.Threading.Tasks;
-
-using WizardKit.Templates;
-
 namespace D365Addins.SharedUtils
 {
-    public sealed class MenuItemActionComponent : InstallationComponent
+    public sealed class MenuItemActionComponent : MenuItemComponent<AxMenuItemAction>
     {
-        private readonly D365Project project;
-        private readonly string menuItemName;
-        private readonly MenuItemObjectType menuItemObjectType;
-        private readonly string menuItemObjectName;
-        private readonly string label;
-
         public MenuItemActionComponent(D365Project project, string menuItemName, MenuItemObjectType menuItemObjectType, string menuItemObjectName, string label)
-            : base("MenuItemAction " + menuItemName)
+            : base(project, "Action menu item", menuItemName, menuItemObjectType, menuItemObjectName, label)
         {
-            this.project = project;
-            this.menuItemName = menuItemName;
-            this.menuItemObjectType = menuItemObjectType;
-            this.menuItemObjectName = menuItemObjectName;
-            this.label = label;
         }
 
-        public override async Task InstallAsync()
+        protected override void Save(AxMenuItemAction menuItem, ModelSaveInfo saveInfo)
         {
-            var menuItem = MetaModelUtils.MetaModelService.GetMenuItemAction(menuItemName);
-
-            if (menuItem == null)
-            {
-                menuItem = new AxMenuItemAction()
-                {
-                    Name = menuItemName,
-                    ObjectType = menuItemObjectType,
-                    Object = menuItemObjectName,
-                    SubscriberAccessLevel = new AccessGrant()
-                    {
-                        Read = AccessGrantPermission.Allow,
-                    },
-                    Label = label,
-                };
-                var modelSaveInfo = new ModelSaveInfo(project.ModelInfo.AxModelInfo);
-
-                MetaModelUtils.MetaModelService.CreateMenuItemAction(menuItem, modelSaveInfo);
-            }
-
-            project.VSProjectNode.AddModelElementsToProject(new List<MetadataReference>()
-            {
-                new MetadataReference(menuItem.Name, menuItem.GetType())
-            });
+            if (Exists) MetaModelUtils.MetaModelService.UpdateMenuItemAction(menuItem, saveInfo);
+            else MetaModelUtils.MetaModelService.CreateMenuItemAction(menuItem, saveInfo);
         }
     }
 }

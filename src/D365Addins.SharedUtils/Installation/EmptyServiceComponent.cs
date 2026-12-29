@@ -7,7 +7,7 @@ namespace D365Addins.SharedUtils
         private readonly string contractClass;
 
         public EmptyServiceComponent(D365Project project, string className, string contractClass)
-            : base(project, className, "Service class " + className)
+            : base(project, "Service class", className)
         {
             this.contractClass = contractClass;
         }

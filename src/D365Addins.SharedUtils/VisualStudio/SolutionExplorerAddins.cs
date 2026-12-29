@@ -25,7 +25,8 @@ namespace D365Addins.SharedUtils
                     addins = typeof(SolutionExplorerAddins).Assembly.GetTypes()
                         .Where(type => type.IsClass && !type.IsAbstract && typeof(IMainMenu).IsAssignableFrom(type))
                         .Select(type => (IMainMenu)Activator.CreateInstance(type))
-                        .OrderBy(addin => addin.Caption, StringComparer.CurrentCultureIgnoreCase)
+                        .OrderBy(addin => (addin as ISolutionExplorerAddin)?.SolutionExplorerOrder ?? int.MaxValue)
+                        .ThenBy(CaptionOf, StringComparer.CurrentCultureIgnoreCase)
                         .ToList();
                 }
                 return addins;
@@ -35,7 +36,12 @@ namespace D365Addins.SharedUtils
         /// <summary>Menu texts of the add-ins, in menu order. The position in this list identifies the add-in.</summary>
         public static IList<string> Captions
         {
-            get { return Addins.Select(addin => addin.Caption).ToList(); }
+            get { return Addins.Select(CaptionOf).ToList(); }
+        }
+
+        private static string CaptionOf(IMainMenu addin)
+        {
+            return (addin as ISolutionExplorerAddin)?.SolutionExplorerCaption ?? addin.Caption;
         }
 
         /// <summary>True when the node is one an add-in can start from (project, folder or element of an F&amp;O project).</summary>

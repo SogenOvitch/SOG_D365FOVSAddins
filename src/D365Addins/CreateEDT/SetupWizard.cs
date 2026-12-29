@@ -10,36 +10,44 @@ using WizardKit.Templates;
 
 namespace D365Addins.CreateEDT
 {
-    internal sealed class SetupWizard : WizardControl
+    internal sealed class SetupWizard : ElementWizard
     {
-        private NameProjectLabelPage _namePage;
         private EdtPage _edtPage;
         /// <summary>Adds a field of the EDT to the table the wizard was started on; null elsewhere.</summary>
         private DesignerTargetFieldSet<ITableFieldTarget> _tableField;
-        private InstallationResultPage _resultPage;
 
         private EdtSearchEngine _edtSearch;
 
         protected override void BuildPages()
         {
-            _namePage = new NameProjectLabelPage
-            {
-                ProjectDisplayMember = "Name",
-                LabelFileDisplayMember = "LabelFileId",
-                DataSource = new LabelDataSource()
-            };
-            _namePage.SetProjects(MetaModelUtils.Projects);
-            _namePage.SelectedProject = MetaModelUtils.PreferredProject;
+            AddIntroPage("Create extended data type",
+                "Use this wizard to create an extended data type, based on another one or on a base enum if need be.",
+                new[]
+                {
+                    "A project for the extended data type, in a model that has a label file",
+                },
+                new[]
+                {
+                    "Label of the extended data type",
+                    "Extended data type",
+                    "Field of that type, when the wizard is started from a table (optional)",
+                },
+                new[]
+                {
+                    "Set the other properties, such as the help text or the table reference",
+                });
+
+            AddNamePage("EDT name", "Start it with your own prefix, if you use one.", typeof(AxEdt), "An extended data type");
 
             if (MetaModelUtils.CurrentTableFieldTarget != null)
             {
                 _tableField = new DesignerTargetFieldSet<ITableFieldTarget>(MetaModelUtils.CurrentTableFieldTarget);
-                _tableField.InsertUnderProject(_namePage);
+                _tableField.InsertUnderProject(NamePage);
             }
 
             _edtPage = new EdtPage();
             // The page's Technical Name is the first page's, always: it is shown, not edited.
-            _edtPage.Entered += (s, e) => _edtPage.TechnicalName = _namePage.TechnicalName;
+            _edtPage.Entered += (s, e) => _edtPage.TechnicalName = NamePage.TechnicalName;
 
             // ---- Lookups --------------------------------------------------------
             // Extends: the EDTs of the kind chosen in Type. Enum type: the base enums.
@@ -60,12 +68,8 @@ namespace D365Addins.CreateEDT
             // What was typed has to exist, and Extends has to be of the same kind.
             _edtPage.ValidatingFields += (s, e) => CheckEdtPage(e);
 
-            _resultPage = new InstallationResultPage { Runner = new ComponentInstallationRunner() };
-            _resultPage.Entered += (s, e) => RefreshComponents();
-
-            Pages.Add(_namePage);
             Pages.Add(_edtPage);
-            Pages.Add(_resultPage);
+            AddReviewPage();
         }
 
         /// <summary>
@@ -134,31 +138,23 @@ namespace D365Addins.CreateEDT
             }
         }
 
-        /// <summary>Build the component list from what the previous pages collected.</summary>
-        private void RefreshComponents()
+        protected override List<Artifact> BuildArtifacts()
         {
-            if (_resultPage.HasStarted) return; // never reset a list that is being (or was) installed
-
-            var project = _namePage.SelectedProject as D365Project;
-            var labelFile = _namePage.SelectedLabelFile as D365LabelFile;
-
-            var components = new List<InstallationComponent>
+            var artifacts = new List<Artifact>
             {
-                // Each component knows how to install itself.
-                new LabelComponent(project, labelFile, _namePage.LabelId,
-                    _namePage.Languages, _namePage.LabelDescription, true),
-                new EdtComponent(project, _namePage.TechnicalName, _edtPage.Kind,
-                    "@" + labelFile.LabelFileId + ":" + _namePage.LabelId,
+                // Each one knows how to generate itself.
+                Label(),
+                new EdtComponent(SelectedProject, NamePage.TechnicalName, _edtPage.Kind, LabelReference(),
                     _edtPage.Extends, _edtPage.StringSize, _edtPage.EnumType),
             };
 
             // After the EDT it is typed with.
             if (_tableField != null && _tableField.Add)
             {
-                components.Add(_tableField.Target.CreateComponent(project, _namePage.TechnicalName));
+                artifacts.Add(_tableField.Target.CreateComponent(SelectedProject, NamePage.TechnicalName));
             }
 
-            _resultPage.SetComponents(components);
+            return artifacts;
         }
     }
 }

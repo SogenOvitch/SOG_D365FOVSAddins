@@ -21,21 +21,41 @@ namespace D365Addins.SharedUtils
     /// <item>Otherwise: added to an extension of the table in the project's model, reused or created, written to disk.</item>
     /// </list>
     /// </summary>
-    public sealed class TableFieldComponent : InstallationComponent
+    public sealed class TableFieldComponent : Artifact
     {
         private readonly D365Project project;
         private readonly TableDesignerContext target;
         private readonly string edtName;
 
         public TableFieldComponent(D365Project project, TableDesignerContext target, string edtName)
-            : base("Field " + edtName + " in " + target.DisplayText)
+            : base("Table field", edtName + " in " + target.DisplayText)
         {
             this.project = project;
             this.target = target;
             this.edtName = edtName;
+            ExistingRule = ExistingArtifactRule.Keep;
         }
 
-        public override async Task InstallAsync()
+        /// <summary>Whether the designer's fields, or those of the extension the field would go into, have one of the EDT.</summary>
+        public override bool CheckExists()
+        {
+            var model = project.ModelInfo.AxModelInfo;
+            if (target.BelongsTo(model))
+            {
+                return target.Fields.Any(x => IsOurs(x.ExtendedDataType));
+            }
+
+            string extensionName = ExtensionUtils.FindInModel(MetaModelUtils.MetadataProvider.TableExtensions, target.BaseName, model);
+            return extensionName != null && MetaModelUtils.MetaModelService.GetTableExtension(extensionName).Fields
+                .Any(x => IsOurs(x.ExtendedDataType));
+        }
+
+        private bool IsOurs(string extendedDataType)
+        {
+            return string.Equals(extendedDataType, edtName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public override Task GenerateAsync()
         {
             var model = project.ModelInfo.AxModelInfo;
 
@@ -60,7 +80,8 @@ namespace D365Addins.SharedUtils
                 element = new MetadataReference(extensionName, typeof(AxTableExtension));
             }
 
-            project.VSProjectNode.AddModelElementsToProject(new List<MetadataReference>() { element });
+            project.AddElement(element.Name, element.MetadataType);
+            return Task.CompletedTask;
         }
 
         /// <summary>

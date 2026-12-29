@@ -5,7 +5,7 @@ namespace D365Addins.SharedUtils
     public sealed class EmptyDataContractComponent : ClassComponent
     {
         public EmptyDataContractComponent(D365Project project, string className)
-            : base(project, className, "DataContract class " + className)
+            : base(project, "Data contract class", className)
         {
         }
 

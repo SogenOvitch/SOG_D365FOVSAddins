@@ -4,18 +4,19 @@ using Microsoft.Dynamics.AX.Metadata.MetaModel;
 
 namespace D365Addins.SharedUtils
 {
-    public class XppClassComponent : ClassComponent
+    /// <summary>A class described with the D365KnowledgeBase model.</summary>
+    public abstract class XppClassComponent : ClassComponent
     {
-        public XppClass XppClass { get; protected set; }
-
-        public XppClassComponent(D365Project project, string className, string name)
-            : base(project, className, name)
+        protected XppClassComponent(D365Project project, string artifactType, string className)
+            : base(project, artifactType, className)
         {
         }
 
+        protected abstract XppClass CreateXppClass();
+
         protected override AxClass CreateClass()
         {
-            return AxClass.Deserialize(MetaModelUtils.CreateReader(AxClassXml.Build(XppClass)));
+            return AxClass.Deserialize(MetaModelUtils.CreateReader(AxClassXml.Build(CreateXppClass())));
         }
     }
 }

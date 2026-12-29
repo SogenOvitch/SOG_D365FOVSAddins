@@ -11,7 +11,7 @@ namespace D365Addins.SharedUtils
     public interface IMenuItemTarget : IDesignerTarget
     {
         /// <summary>The step that adds the reference, to run after the one creating the menu item.</summary>
-        InstallationComponent CreateComponent(D365Project project, string menuItemName,
+        Artifact CreateComponent(D365Project project, string menuItemName,
                                               MenuItemType menuItemType);
     }
 }

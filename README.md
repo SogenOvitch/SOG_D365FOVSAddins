@@ -4,7 +4,7 @@ Five add-ins for the **Dynamics 365 Finance & Operations** developer tools in Vi
 that always go together (a form with its menu item, privileges and labels, a batch job with its classes, an SSRS report
 with its data provider), and fill a form design with the controls its pattern asks for.
 
-One wizard, one click on Install, and the elements are in your project.
+One wizard, one click on Generate, and the elements are in your project.
 
 | Add-in | What it creates |
 |---|---|
@@ -99,7 +99,7 @@ ticked:
 
 | Node | Wizard | Extra step |
 |---|---|---|
-| A form control, in a form or a form extension | Create Form, Create Batch Job, Create SSRS | *Add button ?* adds a menu function button for the new menu item |
+| A form control, in a form or a form extension | Create Form, Create Batch Job, Create SSRS | *Add button ?* adds a menu function button for the new menu item, under the name you gave it |
 | A menu, a menu extension or one of their elements | Create Form, Create Batch Job, Create SSRS | *Add to menu ?* adds the new menu item to the menu |
 | A table, a table extension or their fields | Create EDT | *Add field ?* adds a field typed with the new EDT |
 
@@ -109,14 +109,24 @@ When the project you choose cannot change that element, the box is greyed out an
 
 ## The add-ins
 
-The four wizards share their first and last pages.
+The four wizards share these pages.
 
-- **First page.** A technical name, the project, the label file, and the label text in each language of that file
-  (en-US is required). The label id follows the technical name until you change it.
-- **Last page.** The list of what will be created. Nothing is written before you click **Install**; each line then shows
-  its status and message, and the log can be exported.
+- **Before you begin.** What the wizard needs, what it creates, and what is left to you. *Don't show this page again*
+  skips it from the next time on; **Back** still leads to it.
+- **Name, project and label.** A technical name, the project (the one you right-clicked, or the startup project), the
+  label file, and the label text in each language of that file (en-US is required). The label ID follows the technical
+  name until you change it. A label that already exists shows its texts and is reused.
+- **Review and generate.** The list of what will be created. Nothing is written before you click **Generate**; each line
+  then shows its status and message, and the log can be exported.
 
-An element that already exists is kept as it is and only added to the project.
+**Names are checked on their page.** A name that X++ does not accept, or that another model already uses, is refused.
+
+**What exists already in the model of your project** is marked *Already exists* on the last page. It is left as it is,
+unless you tick *Overwrite*: everything changed in it is then lost. Labels are never overwritten, nor are the button, menu
+element or field that a wizard adds to an existing element.
+
+**When something fails,** the wizard stops there. Correct the cause and click **Generate** again, or go **Back**: what you
+entered is kept.
 
 ### Create Form
 
@@ -127,6 +137,8 @@ Creates:
 - the display menu item
 - the *View* and *Maintain* privileges on it
 - the labels of the form and of the privileges
+
+The *Menu item and security* page suggests the names of the menu item and of the privileges.
 
 ![The components Create Form is about to install](screenshots/create-form-components.png)
 
@@ -143,7 +155,8 @@ Creates a job on the SysOperation framework:
 - the *Maintain* privilege on it
 - the labels of the job and of the privilege
 
-A page for each class suggests its name from the name of the job.
+A page for each class suggests its name from the name of the job. The *Controller* page also names the menu item and the
+privilege.
 
 ![The contract page, with the suggested class name](screenshots/create-batch-contract.png)
 
@@ -172,7 +185,11 @@ Creates a report from its parameters and its data, without leaving the wizard:
 - the output menu item and the *View* privilege on it
 - the labels
 
-The *Type* columns have lookups: data types for the contract, tables for the data provider.
+The *Type* and *Table* columns have lookups: data types for the contract, tables for the data provider. The *Controller*
+page also names the menu item and the privilege.
+
+**Query** (optional, with a lookup) lets users filter the data in the report dialog: the data provider class gets the
+query and a `processReport()` that runs it, and the datasets of the report get their dynamic filter.
 
 ![The data contract page: the parameters of the report](screenshots/create-ssrs-contract.png)
 

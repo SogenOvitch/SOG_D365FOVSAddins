@@ -1,60 +1,75 @@
-﻿using Microsoft.Dynamics.AX.Metadata.Core.MetaModel;
+﻿using D365Addins.SharedUtils;
+
+using Microsoft.Dynamics.AX.Metadata.Core.MetaModel;
 using Microsoft.Dynamics.AX.Metadata.MetaModel;
 
-using D365Addins.SharedUtils;
-
-using System;
 using System.Collections.Generic;
-using System.IO;
 
 using WizardKit;
 using WizardKit.Templates;
 
 namespace D365Addins.CreateSSRS
 {
-    internal sealed class SetupWizard : WizardControl
+    internal sealed class SetupWizard : ElementWizard
     {
-        private NameProjectLabelPage _namePage;
         private DataContractPage _contractPage;
         private DataProviderPage _providerPage;
         private ClassPage _controllerPage;
+        private MenuItemFieldSet _menuItem;
         /// <summary>Refers to the menu item where the wizard was started: a button on a form control, an element in a menu; null elsewhere.</summary>
         private DesignerTargetFieldSet<IMenuItemTarget> _menuItemTarget;
-        private InstallationResultPage _resultPage;
 
         protected override void BuildPages()
         {
-            _namePage = new NameProjectLabelPage
-            {
-                ProjectDisplayMember = "Name",
-                LabelFileDisplayMember = "LabelFileId",
-                DataSource = new LabelDataSource()
-            };
-            _namePage.SetProjects(MetaModelUtils.Projects);
-            _namePage.SelectedProject = MetaModelUtils.PreferredProject;
+            AddIntroPage("Create SSRS report",
+                "Use this wizard to start a report on a data provider (RDP) class from scratch.",
+                new[]
+                {
+                    "A project for the report, in a model that has a label file",
+                    "The tables of the report datasets, unless the wizard creates the first one",
+                    "A query to filter the report data with (optional)",
+                },
+                new[]
+                {
+                    "Labels of the report and of its privilege",
+                    "Data contract, data provider and controller classes",
+                    "Temporary table for the report data (optional)",
+                    "SSRS report, with a dataset for each table",
+                    "Output menu item, and the security privilege to run it",
+                },
+                new[]
+                {
+                    "Fill the tables in processReport(), in the data provider class",
+                    "Design the report, and deploy it",
+                });
 
+            AddNamePage("Report name",
+                "Start it with your own prefix, if you use one. The names of all generated artifacts will start with it.",
+                typeof(AxReport), "An SSRS report");
             if (MetaModelUtils.CurrentMenuItemTarget != null)
             {
                 _menuItemTarget = new DesignerTargetFieldSet<IMenuItemTarget>(MetaModelUtils.CurrentMenuItemTarget);
-                _menuItemTarget.InsertUnderProject(_namePage);
+                _menuItemTarget.InsertUnderProject(NamePage);
             }
 
-            _contractPage = new DataContractPage();
-            _contractPage.Entered += (s, e) => _contractPage.SuggestClassName(_namePage.TechnicalName, "Contract");
+            _contractPage = AddClassPage(new DataContractPage(), "Contract");
 
-            _providerPage = new DataProviderPage();
-            _providerPage.Entered += (s, e) =>
-            {
-                _providerPage.SuggestClassName(_namePage.TechnicalName, "DP");
-                _providerPage.SuggestTableName(_namePage.TechnicalName, "Tmp");
-            };
+            _providerPage = AddClassPage(new DataProviderPage { ShowQuery = true, QueryCheck = QuerySearchEngine.Check }, "DP");
+            _providerPage.TableFields.TableNameCheck = NameCheck(typeof(AxTable), "A table");
+            _providerPage.Entered += (s, e) => _providerPage.SuggestTableName(NamePage.TechnicalName, "Tmp");
 
-            _controllerPage = new ClassPage()
+            _controllerPage = AddClassPage("Controller",
+                "Name the controller class, and the menu item and security privilege that will be used to run the report.",
+                "Controller");
+            _menuItem = new MenuItemFieldSet(
+                new PrivilegeField("View", hint: "Users will need this privilege to run the report."))
             {
-                Caption = "Controller",
-                Description = "Name of the controller class for the report"
+                MenuItemHint = "Users will run the report from this output menu item.",
+                MenuItemCheck = NameCheck(typeof(AxMenuItemOutput), "An output menu item"),
+                PrivilegeCheck = NameCheck(typeof(AxSecurityPrivilege), "A security privilege"),
             };
-            _controllerPage.Entered += (s, e) => _controllerPage.SuggestClassName(_namePage.TechnicalName, "Controller");
+            _menuItem.InsertInto(_controllerPage, _controllerPage.RowAfter(_controllerPage.TechnicalNameBox));
+            _menuItem.Follow(NamePage.TechnicalNameBox);
 
             // ---- Lookups --------------------------------------------------------
             // Type columns: data types on the contract, tables on the provider.
@@ -62,6 +77,7 @@ namespace D365Addins.CreateSSRS
                            new DataTypeLookupProvider(new DataTypeSearchEngine()));
             Lookups.Attach(_providerPage.Grid, _providerPage.TypeColumn,
                            new TableLookupProvider(new TableSearchEngine()));
+            Lookups.Attach(_providerPage.QueryBox, new QueryLookupProvider(new QuerySearchEngine()));
 
             // ---- Validation -----------------------------------------------------
             // Type columns: what was typed has to exist, within what the lookup of the column offers.
@@ -69,61 +85,47 @@ namespace D365Addins.CreateSSRS
                                                           "a base type, an extended data type or a base enum");
             _providerPage.Leaving += (s, e) => MetaModelUtils.CheckTypes(e, _providerPage, MetaModelUtils.IsTable, "a table");
 
-            _resultPage = new InstallationResultPage { Runner = new ComponentInstallationRunner() };
-            _resultPage.Entered += (s, e) => RefreshComponents();
-
-            Pages.Add(_namePage);
-            Pages.Add(_contractPage);
-            Pages.Add(_providerPage);
-            Pages.Add(_controllerPage);
-            Pages.Add(_resultPage);
+            AddReviewPage();
         }
 
-        /// <summary>Build the component list from what the previous pages collected.</summary>
-        private void RefreshComponents()
+        protected override List<Artifact> BuildArtifacts()
         {
-            if (_resultPage.HasStarted) return; // never reset a list that is being (or was) installed
+            var project = SelectedProject;
+            bool hasQuery = !string.IsNullOrWhiteSpace(_providerPage.QueryName);
 
-            var project = _namePage.SelectedProject as D365Project;
-            var labelFile = _namePage.SelectedLabelFile as D365LabelFile;
-
-            var components = new List<InstallationComponent>
+            var artifacts = new List<Artifact>
             {
-                // Each component knows how to install itself.
-                new LabelComponent(project, labelFile, _namePage.LabelId,
-                    _namePage.Languages, _namePage.LabelDescription),
-                new LabelComponent(project, labelFile, _namePage.LabelId + "View",
-                    _namePage.LanguagesWithConcat(suffix: " (read)"), _namePage.LabelDescription, true),
+                // Each one knows how to generate itself.
+                Label(),
+                Label("View", " (read)"),
                 new DataContractComponent(project,
                     _contractPage.TechnicalName, _contractPage.Properties),
                 new DataProviderComponent(project, _providerPage.TechnicalName,
-                    _contractPage.TechnicalName, _providerPage.Properties),
-                new SSRSReportComponent(project, _namePage.TechnicalName,
-                    _providerPage.TechnicalName, _providerPage.Properties, _contractPage.Properties),
+                    _contractPage.TechnicalName, _providerPage.Properties, _providerPage.QueryName),
+                new SSRSReportComponent(project, NamePage.TechnicalName,
+                    _providerPage.TechnicalName, _providerPage.Properties, _contractPage.Properties, hasQuery),
                 new SSRSControllerComponent(project,
-                    _controllerPage.TechnicalName, _namePage.TechnicalName,
-                    "@" + labelFile.LabelFileId + ":" + _namePage.LabelId),
-                new MenuItemOutputComponent(project, _namePage.TechnicalName,
-                    MenuItemObjectType.Class, _controllerPage.TechnicalName,
-                    "@" + labelFile.LabelFileId + ":" + _namePage.LabelId),
-                new PrivilegeComponent(project, _namePage.TechnicalName + "View", _namePage.TechnicalName,
-                    EntryPointType.MenuItemOutput, AccessGrant.ConstructGrantRead(),
-                    "@" + labelFile.LabelFileId + ":" + _namePage.LabelId + "View"),
+                    _controllerPage.TechnicalName, NamePage.TechnicalName, LabelReference()),
+                new MenuItemOutputComponent(project, _menuItem.MenuItemName,
+                    MenuItemObjectType.Class, _controllerPage.TechnicalName, LabelReference()),
+                new PrivilegeComponent(project, _menuItem.Privileges[0].Name, _menuItem.MenuItemName,
+                    EntryPointType.MenuItemOutput, AccessGrant.ConstructGrantRead(), LabelReference("View")),
             };
 
             if (_providerPage.CreateTable == true)
             {
-                components.Insert(3, new TableComponent(project, _providerPage.TableName,
-                    _providerPage.TableType, "@" + labelFile.LabelFileId + ":" + _namePage.LabelId));
+                // Before the data provider that uses it.
+                artifacts.Insert(3, new TableComponent(project, _providerPage.TableName,
+                    _providerPage.TableType, LabelReference()));
             }
 
             // After the menu item it points to.
             if (_menuItemTarget != null && _menuItemTarget.Add)
             {
-                components.Add(_menuItemTarget.Target.CreateComponent(project, _namePage.TechnicalName, MenuItemType.Output));
+                artifacts.Add(_menuItemTarget.Target.CreateComponent(SelectedProject, _menuItem.MenuItemName, MenuItemType.Output));
             }
 
-            _resultPage.SetComponents(components);
+            return artifacts;
         }
     }
 }

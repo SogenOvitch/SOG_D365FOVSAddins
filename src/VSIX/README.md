@@ -16,7 +16,7 @@ A Visual Studio extension (VSIX) that:
    be one added by hand, or by this extension in another Visual Studio. Each add-in is then listed once.
 2. **Adds a submenu to Solution Explorer's right-click menu** on the project, folder and element nodes of
    Finance and Operations projects. Every main-menu add-in of `D365Addins` is listed; nothing has to be declared
-   here when one is added.
+   here when one is added. An add-in that implements `ISolutionExplorerAddin` chooses its caption and its place there.
 3. **Tells the add-in what was right-clicked.** While an add-in started from that menu runs,
    `SolutionExplorerSelection.Current` (in `D365Addins`) gives the project, the folder, and for an element its
    name and metadata type. The wizards use it to pre-select the project.

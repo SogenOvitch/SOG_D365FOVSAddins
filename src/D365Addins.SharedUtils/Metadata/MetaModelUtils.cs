@@ -98,7 +98,7 @@ namespace D365Addins.SharedUtils
 
         /// <summary>
         /// Position in <see cref="Projects"/> of the project to propose by default: the one the add-in was started on
-        /// from Solution Explorer, else the first one.
+        /// from Solution Explorer, else the solution's startup project, else the first one.
         /// </summary>
         public static int PreferredProjectIndex
         {
@@ -106,8 +106,27 @@ namespace D365Addins.SharedUtils
             {
                 var selection = SolutionExplorerSelection.Current;
                 int index = selection == null ? -1 : Projects.FindIndex(x => x.VSProjectNode == selection.Project);
+                if (index < 0) index = StartupProjectIndex();
                 return index >= 0 ? index : 0;
             }
+        }
+
+        /// <summary>
+        /// Position in <see cref="Projects"/> of the solution's startup project, or -1: none is set, or it is not one
+        /// of them.
+        /// </summary>
+        private static int StartupProjectIndex()
+        {
+            var visualStudio = ServiceProvider?.GetService(typeof(EnvDTE.DTE)) as EnvDTE.DTE;
+            // Unique names, several with multiple startup projects; null with none.
+            var startupNames = visualStudio?.Solution?.SolutionBuild?.StartupProjects as object[];
+            if (startupNames == null) return -1;
+
+            return startupNames.OfType<string>()
+                .Select(name => Projects.FindIndex(x => string.Equals(x.OAVSProject.UniqueName, name, StringComparison.OrdinalIgnoreCase)))
+                .Where(index => index >= 0)
+                .DefaultIfEmpty(-1)
+                .First();
         }
 
         /// <summary>The project to propose by default; null when there is none.</summary>
@@ -196,6 +215,7 @@ namespace D365Addins.SharedUtils
                                     labelLanguage = new D365LabelLanguage
                                     {
                                         AxLabelFile = axLabelFile,
+                                        AxModelInfo = projectModelInfo,
                                     };
 
                                     if (axLabelFile.Language == "en-US")
@@ -216,7 +236,8 @@ namespace D365Addins.SharedUtils
                                     {
                                         new D365LabelLanguage
                                         {
-                                            AxLabelFile = axLabelFile
+                                            AxLabelFile = axLabelFile,
+                                            AxModelInfo = projectModelInfo,
                                         }
                                     }
                                 });

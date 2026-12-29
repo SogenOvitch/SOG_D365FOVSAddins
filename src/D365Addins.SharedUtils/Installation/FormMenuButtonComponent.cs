@@ -22,7 +22,7 @@ namespace D365Addins.SharedUtils
     /// <item>Otherwise: added to an extension of the form in the project's model, reused or created, written to disk.</item>
     /// </list>
     /// </summary>
-    public sealed class FormMenuButtonComponent : InstallationComponent
+    public sealed class FormMenuButtonComponent : Artifact
     {
         private readonly D365Project project;
         private readonly FormDesignerContext target;
@@ -31,15 +31,39 @@ namespace D365Addins.SharedUtils
 
         public FormMenuButtonComponent(D365Project project, FormDesignerContext target,
                                        string menuItemName, MenuItemType menuItemType)
-            : base("MenuFunctionButton " + menuItemName + " on " + target.DisplayText)
+            : base("Menu function button", menuItemName + " on " + target.DisplayText)
         {
             this.project = project;
             this.target = target;
             this.menuItemName = menuItemName;
             this.menuItemType = menuItemType;
+            ExistingRule = ExistingArtifactRule.Keep;
         }
 
-        public override async Task InstallAsync()
+        /// <summary>Whether the place clicked, or the extension the button would go into, has one for the menu item.</summary>
+        public override bool CheckExists()
+        {
+            var model = project.ModelInfo.AxModelInfo;
+            if (target.BelongsTo(model))
+            {
+                return FormDesignerTree.ChildControls(MenuFunctionButtonPlacement.For(target).Container)
+                    .OfType<IFormMenuFunctionButtonControl>()
+                    .Any(x => IsOurs(x.MenuItemName, x.MenuItemType));
+            }
+
+            string extensionName = ExtensionUtils.FindInModel(MetaModelUtils.MetadataProvider.FormExtensions, target.BaseName, model);
+            return extensionName != null && MetaModelUtils.MetaModelService.GetFormExtension(extensionName).Controls
+                .Select(x => x.FormControl)
+                .OfType<AxFormMenuFunctionButtonControl>()
+                .Any(x => IsOurs(x.MenuItemName, x.MenuItemType));
+        }
+
+        private bool IsOurs(string name, MenuItemType type)
+        {
+            return type == menuItemType && string.Equals(name, menuItemName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public override Task GenerateAsync()
         {
             var model = project.ModelInfo.AxModelInfo;
             var placement = MenuFunctionButtonPlacement.For(target);
@@ -61,7 +85,8 @@ namespace D365Addins.SharedUtils
                 element = new MetadataReference(extensionName, typeof(AxFormExtension));
             }
 
-            project.VSProjectNode.AddModelElementsToProject(new List<MetadataReference>() { element });
+            project.AddElement(element.Name, element.MetadataType);
+            return Task.CompletedTask;
         }
 
         /// <summary>

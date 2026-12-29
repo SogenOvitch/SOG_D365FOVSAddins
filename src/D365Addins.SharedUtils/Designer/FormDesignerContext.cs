@@ -52,7 +52,7 @@ namespace D365Addins.SharedUtils
             return FormMenuButtonComponent.CannotAddReason(this, model);
         }
 
-        public InstallationComponent CreateComponent(D365Project project, string menuItemName,
+        public Artifact CreateComponent(D365Project project, string menuItemName,
                                                      MenuItemType menuItemType)
         {
             return new FormMenuButtonComponent(project, this, menuItemName, menuItemType);

@@ -53,7 +53,7 @@ namespace D365Addins.SharedUtils
             return TableFieldComponent.CannotAddReason(this, model);
         }
 
-        public InstallationComponent CreateComponent(D365Project project, string edtName)
+        public Artifact CreateComponent(D365Project project, string edtName)
         {
             return new TableFieldComponent(project, this, edtName);
         }

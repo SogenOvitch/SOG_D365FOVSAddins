@@ -44,7 +44,7 @@
     <PackageReference Include="D365KnowledgeBase.Labels" Version="1.4.0" ExcludeAssets="runtime" PrivateAssets="all" />
     <PackageReference Include="D365KnowledgeBase.Reports" Version="1.10.0" ExcludeAssets="runtime" PrivateAssets="all" />
     <PackageReference Include="D365KnowledgeBase.XppCodeGen" Version="1.1.0" ExcludeAssets="runtime" PrivateAssets="all" />
-    <PackageReference Include="D365KnowledgeBase.XppTemplate" Version="1.0.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="D365KnowledgeBase.XppTemplate" Version="1.1.0" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>

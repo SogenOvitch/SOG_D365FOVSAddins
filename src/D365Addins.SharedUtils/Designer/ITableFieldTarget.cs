@@ -9,6 +9,6 @@ namespace D365Addins.SharedUtils
         /// The step that adds the field, to run after the one creating the EDT. The field's type comes from the EDT
         /// as it is then, which may be one that already existed.
         /// </summary>
-        InstallationComponent CreateComponent(D365Project project, string edtName);
+        Artifact CreateComponent(D365Project project, string edtName);
     }
 }

@@ -43,7 +43,7 @@ namespace D365Addins.SharedUtils
             return MenuItemElementComponent.CannotAddReason(this, model);
         }
 
-        public InstallationComponent CreateComponent(D365Project project, string menuItemName,
+        public Artifact CreateComponent(D365Project project, string menuItemName,
                                                      MenuItemType menuItemType)
         {
             return new MenuItemElementComponent(project, this, menuItemName, menuItemType);

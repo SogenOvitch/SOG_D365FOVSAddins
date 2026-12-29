@@ -1,109 +1,114 @@
-﻿using Microsoft.Dynamics.AX.Metadata.Core.MetaModel;
+﻿using D365Addins.SharedUtils;
+
+using Microsoft.Dynamics.AX.Metadata.Core.MetaModel;
 using Microsoft.Dynamics.AX.Metadata.MetaModel;
 
-using D365Addins.SharedUtils;
-
-using System;
 using System.Collections.Generic;
-using System.IO;
 
-using WizardKit;
 using WizardKit.Templates;
 
 namespace D365Addins.CreateForm
 {
-    internal sealed class SetupWizard : WizardControl
+    internal sealed class SetupWizard : ElementWizard
     {
-        private NameProjectLabelPage _namePage;
         /// <summary>
         /// The Create table block, composed onto the first page from here rather than built
         /// into it - the page stays a plain name/project/label page for everyone else.
         /// </summary>
         private OptionalTableFieldSet _nameTable;
+        private MenuItemFieldSet _menuItem;
         /// <summary>Refers to the menu item where the wizard was started: a button on a form control, an element in a menu; null elsewhere.</summary>
         private DesignerTargetFieldSet<IMenuItemTarget> _menuItemTarget;
 
-        private InstallationResultPage _resultPage;
-
         protected override void BuildPages()
         {
-            _namePage = new NameProjectLabelPage
-            {
-                ProjectDisplayMember = "Name",
-                LabelFileDisplayMember = "LabelFileId",
-                DataSource = new LabelDataSource()
-            };
-            _namePage.SetProjects(MetaModelUtils.Projects);
-            _namePage.SelectedProject = MetaModelUtils.PreferredProject;
+            AddIntroPage("Create form",
+                "Use this wizard to start a form, with its menu item and its security.",
+                new[]
+                {
+                    "A project for the form, in a model that has a label file",
+                },
+                new[]
+                {
+                    "Labels of the form and of its privileges",
+                    "Table, which becomes the data source of the form (optional)",
+                    "Form",
+                    "Display menu item, and the security privileges to view and to maintain",
+                },
+                new[]
+                {
+                    "Add the fields of the table, if you created one",
+                    "Choose a pattern for the form, and design it",
+                });
 
-            // Row 0 is the page's Technical Name, so the block goes straight under it.
-            _nameTable = new OptionalTableFieldSet(WizardKit.Templates.TableType.Regular);
-            _nameTable.InsertInto(_namePage, 1);
-            // And its name trails the Technical Name above it, exactly as Label Id does.
-            _nameTable.FollowTableName(_namePage.TechnicalNameBox);
+            AddNamePage("Form name",
+                "Start it with your own prefix, if you use one. The names of all generated artifacts will start with it.",
+                typeof(AxForm), "A form");
+
+            // Straight under the form's name, which the table's trails exactly as Label ID does.
+            _nameTable = new OptionalTableFieldSet(WizardKit.Templates.TableType.Regular)
+            {
+                TableNameCheck = NameCheck(typeof(AxTable), "A table"),
+            };
+            _nameTable.InsertInto(NamePage, NamePage.RowAfter(NamePage.TechnicalNameBox));
+            _nameTable.FollowTableName(NamePage.TechnicalNameBox);
 
             if (MetaModelUtils.CurrentMenuItemTarget != null)
             {
                 _menuItemTarget = new DesignerTargetFieldSet<IMenuItemTarget>(MetaModelUtils.CurrentMenuItemTarget);
-                _menuItemTarget.InsertUnderProject(_namePage);
+                _menuItemTarget.InsertUnderProject(NamePage);
             }
 
-            _resultPage = new InstallationResultPage { Runner = new ComponentInstallationRunner() };
-            _resultPage.Entered += (s, e) => RefreshComponents();
+            _menuItem = new MenuItemFieldSet(
+                new PrivilegeField("View", "View privilege name", "Users will need this privilege to open the form and read its data."),
+                new PrivilegeField("Maintain", "Maintain privilege name", "Users will need this privilege to create, change and delete its data."))
+            {
+                MenuItemHint = "Users will open the form from this display menu item.",
+                MenuItemCheck = NameCheck(typeof(AxMenuItemDisplay), "A display menu item"),
+                PrivilegeCheck = NameCheck(typeof(AxSecurityPrivilege), "A security privilege"),
+            };
+            _menuItem.Follow(NamePage.TechnicalNameBox);
+            Pages.Add(new MenuItemPage(_menuItem));
 
-            Pages.Add(_namePage);
-            Pages.Add(_resultPage);
+            AddReviewPage();
         }
 
-        /// <summary>Build the component list from what the previous pages collected.</summary>
-        private void RefreshComponents()
+        protected override List<Artifact> BuildArtifacts()
         {
-            if (_resultPage.HasStarted) return; // never reset a list that is being (or was) installed
+            var project = SelectedProject;
 
-            var project = _namePage.SelectedProject as D365Project;
-            var labelFile = _namePage.SelectedLabelFile as D365LabelFile;
-
-            var components = new List<InstallationComponent>
+            var artifacts = new List<Artifact>
             {
-                // Each component knows how to install itself.
-                new LabelComponent(project, labelFile, _namePage.LabelId,
-                    _namePage.Languages, _namePage.LabelDescription),
-                new LabelComponent(project, labelFile, _namePage.LabelId + "View",
-                    _namePage.LanguagesWithConcat(suffix: " (read)"), _namePage.LabelDescription),
-                new LabelComponent(project, labelFile, _namePage.LabelId + "Maintain",
-                    _namePage.LanguagesWithConcat(suffix: " (delete)"), _namePage.LabelDescription, true),
+                // Each one knows how to generate itself.
+                Label(),
+                Label("View", " (read)"),
+                Label("Maintain", " (delete)"),
             };
 
             if (_nameTable.CreateTable == true)
             {
-                components.Add(new TableComponent(project, _nameTable.TableName, _nameTable.TableType,
-                    "@" + labelFile.LabelFileId + ":" + _namePage.LabelId));
+                artifacts.Add(new TableComponent(project, _nameTable.TableName, _nameTable.TableType, LabelReference()));
             }
 
-            components.AddRange(new List<InstallationComponent>
+            artifacts.AddRange(new Artifact[]
             {
-                new FormComponent(project,
-                    _namePage.TechnicalName,
-                    "@" + labelFile.LabelFileId + ":" + _namePage.LabelId,
+                new FormComponent(project, NamePage.TechnicalName, LabelReference(),
                     _nameTable.CreateTable == true ? _nameTable.TableName : null),
-                new MenuItemDisplayComponent(project, _namePage.TechnicalName,
-                    MenuItemObjectType.Form, _namePage.TechnicalName,
-                    "@" + labelFile.LabelFileId + ":" + _namePage.LabelId),
-                new PrivilegeComponent(project, _namePage.TechnicalName + "View", _namePage.TechnicalName,
-                    EntryPointType.MenuItemDisplay, AccessGrant.ConstructGrantRead(),
-                    "@" + labelFile.LabelFileId + ":" + _namePage.LabelId + "View"),
-                new PrivilegeComponent(project, _namePage.TechnicalName + "Maintain", _namePage.TechnicalName,
-                    EntryPointType.MenuItemDisplay, AccessGrant.ConstructGrantDelete(),
-                    "@" + labelFile.LabelFileId + ":" + _namePage.LabelId + "Maintain"),
+                new MenuItemDisplayComponent(project, _menuItem.MenuItemName,
+                    MenuItemObjectType.Form, NamePage.TechnicalName, LabelReference()),
+                new PrivilegeComponent(project, _menuItem.Privileges[0].Name, _menuItem.MenuItemName,
+                    EntryPointType.MenuItemDisplay, AccessGrant.ConstructGrantRead(), LabelReference("View")),
+                new PrivilegeComponent(project, _menuItem.Privileges[1].Name, _menuItem.MenuItemName,
+                    EntryPointType.MenuItemDisplay, AccessGrant.ConstructGrantDelete(), LabelReference("Maintain")),
             });
 
             // After the menu item it points to.
             if (_menuItemTarget != null && _menuItemTarget.Add)
             {
-                components.Add(_menuItemTarget.Target.CreateComponent(project, _namePage.TechnicalName, MenuItemType.Display));
+                artifacts.Add(_menuItemTarget.Target.CreateComponent(SelectedProject, _menuItem.MenuItemName, MenuItemType.Display));
             }
 
-            _resultPage.SetComponents(components);
+            return artifacts;
         }
     }
 }

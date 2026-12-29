@@ -25,7 +25,7 @@ namespace D365Addins.SharedUtils
     /// <item>Otherwise: added to an extension of the menu in the project's model, reused or created, written to disk.</item>
     /// </list>
     /// </summary>
-    public sealed class MenuItemElementComponent : InstallationComponent
+    public sealed class MenuItemElementComponent : Artifact
     {
         private readonly D365Project project;
         private readonly MenuDesignerContext target;
@@ -34,15 +34,39 @@ namespace D365Addins.SharedUtils
 
         public MenuItemElementComponent(D365Project project, MenuDesignerContext target,
                                         string menuItemName, MenuItemType menuItemType)
-            : base("Menu item element " + menuItemName + " in " + target.DisplayText)
+            : base("Menu item element", menuItemName + " in " + target.DisplayText)
         {
             this.project = project;
             this.target = target;
             this.menuItemName = menuItemName;
             this.menuItemType = menuItemType;
+            ExistingRule = ExistingArtifactRule.Keep;
         }
 
-        public override async Task InstallAsync()
+        /// <summary>Whether the place clicked, or the extension the element would go into, has one for the menu item.</summary>
+        public override bool CheckExists()
+        {
+            var model = project.ModelInfo.AxModelInfo;
+            if (target.BelongsTo(model))
+            {
+                return MenuDesignerTree.ChildElements(MenuElementPlacement.For(target).Container)
+                    .OfType<IMenuElementMenuItem>()
+                    .Any(x => IsOurs(x.MenuItemName, x.MenuItemType));
+            }
+
+            string extensionName = ExtensionUtils.FindInModel(MetaModelUtils.MetadataProvider.MenuExtensions, target.BaseName, model);
+            return extensionName != null && MetaModelUtils.MetaModelService.GetMenuExtension(extensionName).Elements
+                .Select(x => x.MenuElement)
+                .OfType<AxMenuElementMenuItem>()
+                .Any(x => IsOurs(x.MenuItemName, x.MenuItemType));
+        }
+
+        private bool IsOurs(string name, MenuItemType type)
+        {
+            return type == menuItemType && string.Equals(name, menuItemName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public override Task GenerateAsync()
         {
             var model = project.ModelInfo.AxModelInfo;
             var placement = MenuElementPlacement.For(target);
@@ -63,7 +87,8 @@ namespace D365Addins.SharedUtils
                 element = new MetadataReference(extensionName, typeof(AxMenuExtension));
             }
 
-            project.VSProjectNode.AddModelElementsToProject(new List<MetadataReference>() { element });
+            project.AddElement(element.Name, element.MetadataType);
+            return Task.CompletedTask;
         }
 
         /// <summary>

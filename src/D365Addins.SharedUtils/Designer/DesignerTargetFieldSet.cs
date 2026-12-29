@@ -70,7 +70,7 @@ namespace D365Addins.SharedUtils
         public void InsertAfter(WizardPage page, Control field)
         {
             _page = page;
-            int index = ((TableLayoutPanel)field.Parent).GetRow(field) + 1;
+            int index = page.RowAfter(field);
 
             page.InsertFieldRow(index, Target.Caption, false, AddBox);
             // A tick box sits higher than a text box: the same nudge as OptionalTableFieldSet's.

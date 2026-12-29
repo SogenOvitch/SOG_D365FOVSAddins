@@ -111,6 +111,17 @@ namespace D365Addins.SharedUtils
             return false;
         }
 
+        /// <summary>The models that hold the element; none for a kernel element, or a name nothing has.</summary>
+        public static IReadOnlyList<ModelInfo> ModelsOf(string name, Type metadataType)
+        {
+            if (!IsPossibleName(name))
+            {
+                return new ModelInfo[0];
+            }
+            ModelInfoCollection models = ProviderOf(metadataType).GetModelInfo(name);
+            return models == null ? new ModelInfo[0] : models.ToArray();
+        }
+
         /// <summary>Loads the element behind a result: an AxTable, an AxEdtString, an AxEnum...</summary>
         public static INamedObject Read(MetadataSearchResult element)
         {

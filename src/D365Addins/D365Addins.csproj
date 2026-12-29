@@ -44,8 +44,260 @@
     <!-- SharedUtils is its own project (..\D365Addins.SharedUtils), the one other add-ins and tools can reference. Its
          files are compiled here too, linked, so that the add-in stays one DLL: every .cs of that project, new ones
          included, under SharedUtils\<its folder>. -->
-    <Compile Include="..\D365Addins.SharedUtils\**\*.cs" Exclude="..\D365Addins.SharedUtils\bin\**;..\D365Addins.SharedUtils\obj\**">
-      <Link>SharedUtils\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\DesignerCommands.cs">
+      <Link>SharedUtils\Designer\DesignerCommands.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\DesignerContext.cs">
+      <Link>SharedUtils\Designer\DesignerContext.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\DesignerDocuments.cs">
+      <Link>SharedUtils\Designer\DesignerDocuments.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\DesignerFile.cs">
+      <Link>SharedUtils\Designer\DesignerFile.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\DesignerTargetFieldSet.cs">
+      <Link>SharedUtils\Designer\DesignerTargetFieldSet.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\FormDesignerContext.cs">
+      <Link>SharedUtils\Designer\FormDesignerContext.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\FormDesignerTree.cs">
+      <Link>SharedUtils\Designer\FormDesignerTree.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\IDesignerTarget.cs">
+      <Link>SharedUtils\Designer\IDesignerTarget.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\IMenuItemTarget.cs">
+      <Link>SharedUtils\Designer\IMenuItemTarget.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\ITableFieldTarget.cs">
+      <Link>SharedUtils\Designer\ITableFieldTarget.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\MenuDesignerContext.cs">
+      <Link>SharedUtils\Designer\MenuDesignerContext.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\MenuDesignerTree.cs">
+      <Link>SharedUtils\Designer\MenuDesignerTree.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\MenuElementPlacement.cs">
+      <Link>SharedUtils\Designer\MenuElementPlacement.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\MenuFunctionButtonPlacement.cs">
+      <Link>SharedUtils\Designer\MenuFunctionButtonPlacement.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Designer\TableDesignerContext.cs">
+      <Link>SharedUtils\Designer\TableDesignerContext.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\ClassComponent.cs">
+      <Link>SharedUtils\Installation\ClassComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\DataContractComponent.cs">
+      <Link>SharedUtils\Installation\DataContractComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\DataProviderComponent.cs">
+      <Link>SharedUtils\Installation\DataProviderComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\EdtComponent.cs">
+      <Link>SharedUtils\Installation\EdtComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\ElementComponent.cs">
+      <Link>SharedUtils\Installation\ElementComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\EmptyControllerComponent.cs">
+      <Link>SharedUtils\Installation\EmptyControllerComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\EmptyDataContractComponent.cs">
+      <Link>SharedUtils\Installation\EmptyDataContractComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\EmptyServiceComponent.cs">
+      <Link>SharedUtils\Installation\EmptyServiceComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\FormComponent.cs">
+      <Link>SharedUtils\Installation\FormComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\FormMenuButtonComponent.cs">
+      <Link>SharedUtils\Installation\FormMenuButtonComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\LabelComponent.cs">
+      <Link>SharedUtils\Installation\LabelComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\MenuItemActionComponent.cs">
+      <Link>SharedUtils\Installation\MenuItemActionComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\MenuItemComponent.cs">
+      <Link>SharedUtils\Installation\MenuItemComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\MenuItemDisplayComponent.cs">
+      <Link>SharedUtils\Installation\MenuItemDisplayComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\MenuItemElementComponent.cs">
+      <Link>SharedUtils\Installation\MenuItemElementComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\MenuItemOutputComponent.cs">
+      <Link>SharedUtils\Installation\MenuItemOutputComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\PrivilegeComponent.cs">
+      <Link>SharedUtils\Installation\PrivilegeComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\SSRSControllerComponent.cs">
+      <Link>SharedUtils\Installation\SSRSControllerComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\SSRSReportComponent.cs">
+      <Link>SharedUtils\Installation\SSRSReportComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\TableComponent.cs">
+      <Link>SharedUtils\Installation\TableComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\TableFieldComponent.cs">
+      <Link>SharedUtils\Installation\TableFieldComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Installation\XppClassComponent.cs">
+      <Link>SharedUtils\Installation\XppClassComponent.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Lookups\DataTypeSearchEngine.cs">
+      <Link>SharedUtils\Lookups\DataTypeSearchEngine.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Lookups\EdtSearchEngine.cs">
+      <Link>SharedUtils\Lookups\EdtSearchEngine.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Lookups\EnumLookupProvider.cs">
+      <Link>SharedUtils\Lookups\EnumLookupProvider.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Lookups\EnumSearchEngine.cs">
+      <Link>SharedUtils\Lookups\EnumSearchEngine.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Lookups\EnumSearchLookupView.cs">
+      <Link>SharedUtils\Lookups\EnumSearchLookupView.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Lookups\EnumSearchResult.cs">
+      <Link>SharedUtils\Lookups\EnumSearchResult.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Lookups\LabelDataSource.cs">
+      <Link>SharedUtils\Lookups\LabelDataSource.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Lookups\LabelSearchEngine.cs">
+      <Link>SharedUtils\Lookups\LabelSearchEngine.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Lookups\QuerySearchEngine.cs">
+      <Link>SharedUtils\Lookups\QuerySearchEngine.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Lookups\TableSearchEngine.cs">
+      <Link>SharedUtils\Lookups\TableSearchEngine.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\BaseEnums.cs">
+      <Link>SharedUtils\Metadata\BaseEnums.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\D365Label.cs">
+      <Link>SharedUtils\Metadata\D365Label.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\D365LabelFile.cs">
+      <Link>SharedUtils\Metadata\D365LabelFile.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\D365LabelLanguage.cs">
+      <Link>SharedUtils\Metadata\D365LabelLanguage.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\D365ModelInfo.cs">
+      <Link>SharedUtils\Metadata\D365ModelInfo.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\D365Project.cs">
+      <Link>SharedUtils\Metadata\D365Project.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\EdtKind.cs">
+      <Link>SharedUtils\Metadata\EdtKind.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\ElementNameCheck.cs">
+      <Link>SharedUtils\Metadata\ElementNameCheck.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\ExtendedDataTypeFormats.cs">
+      <Link>SharedUtils\Metadata\ExtendedDataTypeFormats.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\ExtendedDataTypes.cs">
+      <Link>SharedUtils\Metadata\ExtendedDataTypes.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\ExtensionUtils.cs">
+      <Link>SharedUtils\Metadata\ExtensionUtils.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\FormControlNames.cs">
+      <Link>SharedUtils\Metadata\FormControlNames.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\FormExtensionUtils.cs">
+      <Link>SharedUtils\Metadata\FormExtensionUtils.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\MenuElementNames.cs">
+      <Link>SharedUtils\Metadata\MenuElementNames.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\MetadataFilter.cs">
+      <Link>SharedUtils\Metadata\MetadataFilter.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\MetadataSearch.cs">
+      <Link>SharedUtils\Metadata\MetadataSearch.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\MetadataSearchResult.cs">
+      <Link>SharedUtils\Metadata\MetadataSearchResult.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\MetaModelUtils.cs">
+      <Link>SharedUtils\Metadata\MetaModelUtils.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\TableFieldNames.cs">
+      <Link>SharedUtils\Metadata\TableFieldNames.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\TableFieldTypes.cs">
+      <Link>SharedUtils\Metadata\TableFieldTypes.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\XppBaseTypes.cs">
+      <Link>SharedUtils\Metadata\XppBaseTypes.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Metadata\XppCompilerMetadata.cs">
+      <Link>SharedUtils\Metadata\XppCompilerMetadata.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Reports\PrecisionDesignText.cs">
+      <Link>SharedUtils\Reports\PrecisionDesignText.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Reports\ReportDesignTime.cs">
+      <Link>SharedUtils\Reports\ReportDesignTime.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\Reports\ReportRefresher.cs">
+      <Link>SharedUtils\Reports\ReportRefresher.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\UI\ControlState.cs">
+      <Link>SharedUtils\UI\ControlState.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\UI\ControlUtils.cs">
+      <Link>SharedUtils\UI\ControlUtils.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\UI\ElementWizard.cs">
+      <Link>SharedUtils\UI\ElementWizard.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\UI\OkCancelSkipWindow.cs">
+      <Link>SharedUtils\UI\OkCancelSkipWindow.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\UI\OkCancelWindow.cs">
+      <Link>SharedUtils\UI\OkCancelWindow.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\UI\Window.cs">
+      <Link>SharedUtils\UI\Window.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\VisualStudio\AsyncServiceProvider.cs">
+      <Link>SharedUtils\VisualStudio\AsyncServiceProvider.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\VisualStudio\ConfigurationAddinPaths.cs">
+      <Link>SharedUtils\VisualStudio\ConfigurationAddinPaths.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\VisualStudio\HeadlessDesignServices.cs">
+      <Link>SharedUtils\VisualStudio\HeadlessDesignServices.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\VisualStudio\ISolutionExplorerAddin.cs">
+      <Link>SharedUtils\VisualStudio\ISolutionExplorerAddin.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\VisualStudio\SolutionExplorerAddins.cs">
+      <Link>SharedUtils\VisualStudio\SolutionExplorerAddins.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\VisualStudio\SolutionExplorerNodeKind.cs">
+      <Link>SharedUtils\VisualStudio\SolutionExplorerNodeKind.cs</Link>
+    </Compile>
+    <Compile Include="..\D365Addins.SharedUtils\VisualStudio\SolutionExplorerSelection.cs">
+      <Link>SharedUtils\VisualStudio\SolutionExplorerSelection.cs</Link>
     </Compile>
     <Compile Include="AutoFillPatternDesign\FormService.cs" />
     <Compile Include="AutoFillPatternDesign\PatternPart.cs" />
@@ -95,7 +347,7 @@
     <PackageReference Include="D365KnowledgeBase.Labels" Version="1.4.0" ExcludeAssets="runtime" PrivateAssets="all" />
     <PackageReference Include="D365KnowledgeBase.Reports" Version="1.10.0" ExcludeAssets="runtime" PrivateAssets="all" />
     <PackageReference Include="D365KnowledgeBase.XppCodeGen" Version="1.1.0" ExcludeAssets="runtime" PrivateAssets="all" />
-    <PackageReference Include="D365KnowledgeBase.XppTemplate" Version="1.0.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="D365KnowledgeBase.XppTemplate" Version="1.1.0" ExcludeAssets="runtime" PrivateAssets="all" />
     <!-- The tool that merges them. -->
     <PackageReference Include="ILRepack" Version="2.0.49" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
   </ItemGroup>
