@@ -24,17 +24,30 @@ namespace D365Addins.SharedUtils
         /// </remarks>
         public static void Populate(AxClass axClass, IMetadataProvider metadataProvider)
         {
+            if (!Parse(axClass, metadataProvider, out string problems))
+            {
+                throw new InvalidOperationException("The generated X++ of " + axClass.Name + " does not parse: " + problems);
+            }
+        }
+
+        /// <summary>
+        /// The same for a class that is not all generated: the user may have left code in it that does not parse, which
+        /// is no reason to refuse the change. False when it does not.
+        /// </summary>
+        public static bool TryPopulate(AxClass axClass, IMetadataProvider metadataProvider)
+        {
+            return Parse(axClass, metadataProvider, out string _);
+        }
+
+        private static bool Parse(AxClass axClass, IMetadataProvider metadataProvider, out string problems)
+        {
             using (var diagnostics = new DiagnosticsHandler())
             {
                 bool parsed = XppCodeParser.ParseSourceString(
                     axClass.Name, ModelElementType.Class, axClass.GetCompleteSource(), metadataProvider, diagnostics, axClass);
 
-                if (!parsed)
-                {
-                    throw new InvalidOperationException(
-                        "The generated X++ of " + axClass.Name + " does not parse: " +
-                        string.Join("; ", diagnostics.Diagnostics().Select(item => item.Message)));
-                }
+                problems = parsed ? null : string.Join("; ", diagnostics.Diagnostics().Select(item => item.Message));
+                return parsed;
             }
         }
     }

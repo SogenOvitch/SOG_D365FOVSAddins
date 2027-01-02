@@ -4,6 +4,7 @@ using Microsoft.Dynamics.AX.Metadata.Core.MetaModel;
 using Microsoft.Dynamics.AX.Metadata.MetaModel;
 
 using System.Collections.Generic;
+using System.Windows.Forms;
 
 using WizardKit.Templates;
 
@@ -16,6 +17,11 @@ namespace D365Addins.CreateForm
         /// into it - the page stays a plain name/project/label page for everyone else.
         /// </summary>
         private OptionalTableFieldSet _nameTable;
+        /// <summary>Makes it a form for the parameters of a module, with their table.</summary>
+        private CheckBox _parametersBox;
+        private ParametersPage _parametersPage;
+        private bool _createTableBefore;
+
         private MenuItemFieldSet _menuItem;
         /// <summary>Refers to the menu item where the wizard was started: a button on a form control, an element in a menu; null elsewhere.</summary>
         private DesignerTargetFieldSet<IMenuItemTarget> _menuItemTarget;
@@ -33,12 +39,13 @@ namespace D365Addins.CreateForm
                     "Labels of the form and of its privileges",
                     "Table, which becomes the data source of the form (optional)",
                     "Form",
+                    "Instead of these, a parameters table and its form, such as CustParameters (optional)",
                     "Display menu item, and the security privileges to view and to maintain",
                 },
                 new[]
                 {
                     "Add the fields of the table, if you created one",
-                    "Choose a pattern for the form, and design it",
+                    "Choose a pattern for the form, unless it has one, and design it",
                 });
 
             AddNamePage("Form name",
@@ -52,6 +59,19 @@ namespace D365Addins.CreateForm
             };
             _nameTable.InsertInto(NamePage, NamePage.RowAfter(NamePage.TechnicalNameBox));
             _nameTable.FollowTableName(NamePage.TechnicalNameBox);
+
+            _parametersBox = new CheckBox { Text = string.Empty, AutoSize = true, UseVisualStyleBackColor = true };
+            NamePage.InsertFieldRow(NamePage.RowAfter(NamePage.TechnicalNameBox), "Parameters form", false, _parametersBox);
+            NamePage.NudgeFieldTop(_parametersBox, 3);
+            NamePage.SetFieldHint(_parametersBox, "For the settings of a module: a table with one record per company, and its form.");
+            _parametersBox.CheckedChanged += (s, e) => ShowParameters();
+            NamePage.ValidatingFields += (s, e) =>
+            {
+                string problem = _parametersBox.Checked && SelectedProject != null
+                    ? ParametersTableComponent.ProblemIn(SelectedProject.ModelInfo.AxModelInfo) : null;
+                if (problem != null) e.Invalid(_parametersBox, problem);
+            };
+            _parametersPage = new ParametersPage { Project = () => SelectedProject };
 
             if (MetaModelUtils.CurrentMenuItemTarget != null)
             {
@@ -73,6 +93,26 @@ namespace D365Addins.CreateForm
             AddReviewPage();
         }
 
+        /// <summary>A parameters form cannot do without its table, which is a regular one.</summary>
+        private void ShowParameters()
+        {
+            bool isParameters = _parametersBox.Checked;
+
+            if (isParameters)
+            {
+                _createTableBefore = _nameTable.CreateTable;
+                InsertPageAfter(NamePage, _parametersPage);
+            }
+            else
+            {
+                RemovePage(_parametersPage);
+            }
+
+            _nameTable.CreateTable = isParameters || _createTableBefore;
+            _nameTable.CreateTableBox.Enabled = !isParameters;
+            _nameTable.AllowTableType = !isParameters;
+        }
+
         protected override List<Artifact> BuildArtifacts()
         {
             var project = SelectedProject;
@@ -85,15 +125,27 @@ namespace D365Addins.CreateForm
                 Label("Maintain", " (delete)"),
             };
 
-            if (_nameTable.CreateTable == true)
+            if (_parametersBox.Checked)
             {
-                artifacts.Add(new TableComponent(project, _nameTable.TableName, _nameTable.TableType, LabelReference()));
+                artifacts.Add(new ParametersTableComponent(project, _nameTable.TableName, LabelReference()));
+                artifacts.Add(new ParametersFormComponent(project, NamePage.TechnicalName, LabelReference(), _nameTable.TableName)
+                {
+                    GeneralTab = _parametersPage.GeneralTab,
+                    NumberSequenceModule = _parametersPage.NumberSequenceModule,
+                });
+            }
+            else
+            {
+                if (_nameTable.CreateTable)
+                {
+                    artifacts.Add(new TableComponent(project, _nameTable.TableName, _nameTable.TableType, LabelReference()));
+                }
+                artifacts.Add(new FormComponent(project, NamePage.TechnicalName, LabelReference(),
+                    _nameTable.CreateTable ? _nameTable.TableName : null));
             }
 
             artifacts.AddRange(new Artifact[]
             {
-                new FormComponent(project, NamePage.TechnicalName, LabelReference(),
-                    _nameTable.CreateTable == true ? _nameTable.TableName : null),
                 new MenuItemDisplayComponent(project, _menuItem.MenuItemName,
                     MenuItemObjectType.Form, NamePage.TechnicalName, LabelReference()),
                 new PrivilegeComponent(project, _menuItem.Privileges[0].Name, _menuItem.MenuItemName,

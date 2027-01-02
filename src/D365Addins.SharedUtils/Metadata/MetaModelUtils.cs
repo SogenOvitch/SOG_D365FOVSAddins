@@ -7,6 +7,7 @@ using Microsoft.Dynamics.AX.Metadata.Storage;
 using Microsoft.Dynamics.Framework.Tools.Core;
 using Microsoft.Dynamics.Framework.Tools.Extensibility;
 using Microsoft.Dynamics.Framework.Tools.MetaModel.Automation;
+using Microsoft.Dynamics.Framework.Tools.MetaModel.Automation.BaseTypes;
 using Microsoft.Dynamics.Framework.Tools.MetaModel.Automation.Forms;
 using Microsoft.Dynamics.Framework.Tools.MetaModel.Automation.Menus;
 using Microsoft.Dynamics.Framework.Tools.MetaModel.Automation.Tables;
@@ -93,6 +94,11 @@ namespace D365Addins.SharedUtils
         /// started on. Null when it was started elsewhere.
         /// </summary>
         public static IMenuItemTarget CurrentMenuItemTarget => (IMenuItemTarget)CurrentFormDesigner ?? CurrentMenuDesigner;
+
+        /// <summary>
+        /// The base enum the add-in was started on, from the enum or one of its extensions, at any node; null elsewhere.
+        /// </summary>
+        public static string CurrentEnumName { get; private set; }
 
         public static List<D365Project> Projects { get; private set; } = new List<D365Project>();
 
@@ -275,6 +281,8 @@ namespace D365Addins.SharedUtils
             CurrentFormExtension = null;
             CurrentFormExtensionModelInfo = null;
 
+            CurrentEnumName = null;
+
             if (e == null)
             {
                 Init();
@@ -309,6 +317,33 @@ namespace D365Addins.SharedUtils
                      e.SelectedElement is IMenuElement)
             {
                 InitFromMenuNode((IElementDefinition)e.SelectedElement);
+            }
+            else
+            {
+                Init();
+                CurrentEnumName = EnumNameOf(e.SelectedElement);
+            }
+        }
+
+        /// <summary>The base enum of a node of its designer, or of that of one of its extensions; null for another node.</summary>
+        private static string EnumNameOf(object node)
+        {
+            switch (node)
+            {
+                case IBaseEnum baseEnum:
+                    return baseEnum.Name;
+                case IBaseEnumExtension extension:
+                    return ExtensionUtils.BaseNameOf(extension.Name);
+                case IBaseEnumValue value:
+                    return value.BaseEnum?.Name ?? EnumNameOf(value.BaseEnumExtension);
+                // The node of the values knows no root: it is known by its designer, the active document.
+                case IBaseEnumHasBaseEnumValues _:
+                    return DesignerDocuments.ActiveElementName(typeof(AxEnum));
+                case IBaseEnumExtensionHasBaseEnumValues _:
+                    string extensionName = DesignerDocuments.ActiveElementName(typeof(AxEnumExtension));
+                    return extensionName == null ? null : ExtensionUtils.BaseNameOf(extensionName);
+                default:
+                    return null;
             }
         }
 

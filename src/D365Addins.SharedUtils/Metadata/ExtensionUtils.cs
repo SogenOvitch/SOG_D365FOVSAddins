@@ -89,7 +89,14 @@ namespace D365Addins.SharedUtils
                 baseDescription + " is: add the reference to the model first.";
         }
 
-        /// <summary><see cref="MissingReference"/>, thrown.</summary>
+        /// <summary>The same for an element known by its name: one that does not exist is not checked.</summary>
+        /// <param name="description">The kind of element, for the message, such as "table".</param>
+        public static string MissingReference(ModelInfo model, Type elementType, string elementName, string description)
+        {
+            return MissingReference(model, MetadataSearch.ModelsOf(elementName, elementType).FirstOrDefault(), description + " " + elementName);
+        }
+
+        /// <summary><see cref="MissingReference(ModelInfo, ModelInfo, string)"/>, thrown.</summary>
         public static void CheckReferences(ModelInfo model, ModelInfo baseModel, string baseDescription)
         {
             string reason = MissingReference(model, baseModel, baseDescription);

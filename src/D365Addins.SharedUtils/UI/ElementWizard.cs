@@ -153,7 +153,8 @@ namespace D365Addins.SharedUtils
             return ElementNameCheck.For(() => SelectedProject, elementType, description);
         }
 
-        private LabelLookupProvider LabelLookup()
+        /// <summary>The label lookup, for a field or a column.</summary>
+        protected LabelLookupProvider LabelLookup()
         {
             return new LabelLookupProvider(Labels, Labels.Languages, () => Labels.FindLanguage(NameProjectLabelPage.PrimaryLanguage));
         }

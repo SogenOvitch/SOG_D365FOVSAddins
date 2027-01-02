@@ -5,7 +5,8 @@
   <!-- Finds the Finance and Operations tools when $(DynamicsVSTools) does not name them; trims package analyzers. -->
   <Import Project="$(MSBuildThisFileDirectory)build\DynamicsVSTools.targets" />
 
-  <!-- One DLL per add-in project, packages included; and the option to use a local WizardKit. -->
+  <!-- One DLL per add-in project, packages included; and the options to use local sources of some. -->
   <Import Project="$(MSBuildThisFileDirectory)build\LocalWizardKit.targets" />
+  <Import Project="$(MSBuildThisFileDirectory)build\LocalKnowledgeBase.targets" />
   <Import Project="$(MSBuildThisFileDirectory)build\MergePackages.targets" />
 </Project>

@@ -5,7 +5,8 @@
 	<!-- Optional and not committed (.gitignore): values for this machine only, e.g.
 	     <Project><PropertyGroup><DynamicsVSTools>D:\...\Extensions\abcd1234.xyz</DynamicsVSTools></PropertyGroup></Project>
 	     DynamicsVSTools: where the Finance and Operations tools are, when they are not found (build\DynamicsVSTools.targets).
-	     LocalWizardKit: a WizardKit folder to build against instead of its packages (build\LocalWizardKit.targets). -->
+	     LocalWizardKit: a WizardKit folder to build against instead of its packages (build\LocalWizardKit.targets).
+	     LocalKnowledgeBase: the same for D365KnowledgeBase (build\LocalKnowledgeBase.targets). -->
 	<Import Project="$(MSBuildThisFileDirectory)Directory.Build.user.props" Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.user.props')" />
 
 	<!-- The names shown to the user (add-in captions, extension name, publisher...). build\Branding.targets applies them. -->

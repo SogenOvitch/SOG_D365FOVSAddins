@@ -1,0 +1,42 @@
+<!-- LocalKnowledgeBase.targets: builds against the sources of the D365KnowledgeBase packages listed below instead of the
+     packages, to try a change before publishing it. Off unless $(LocalKnowledgeBase) names the folder of
+     D365KnowledgeBase.sln, in Directory.Build.user.props (not committed). Imported by Directory.Build.targets.
+
+     Works as LocalWizardKit.targets does: the package references stay as they are. -->
+<Project>
+  <PropertyGroup Condition="'$(LocalKnowledgeBase)' != ''">
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+
+  <!-- The others always come from their packages. -->
+  <ItemGroup Condition="'$(LocalKnowledgeBase)' != ''">
+    <LocalKnowledgeBasePackage Include="D365KnowledgeBase.XppCodeGen;D365KnowledgeBase.XppTemplate" />
+  </ItemGroup>
+
+  <Target Name="UseLocalKnowledgeBase" BeforeTargets="ResolveAssemblyReferences" Condition="'$(LocalKnowledgeBase)' != ''">
+    <PropertyGroup>
+      <_KnowledgeBaseBuilds Condition="'$(DesignTimeBuild)' != 'true' And '$(BuildingProject)' != 'false'">true</_KnowledgeBaseBuilds>
+    </PropertyGroup>
+    <ItemGroup>
+      <_KnowledgeBaseProject Include="@(LocalKnowledgeBasePackage->'$(LocalKnowledgeBase)\src\%(Identity)\%(Identity).csproj')" />
+      <_KnowledgeBaseToRestore Include="@(LocalKnowledgeBasePackage->'$(LocalKnowledgeBase)\src\%(Identity)\%(Identity).csproj')" Condition="!Exists('$(LocalKnowledgeBase)\src\%(Identity)\obj\project.assets.json')" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(_KnowledgeBaseProject.FullPath)')" Text="LocalKnowledgeBase should name the folder of D365KnowledgeBase.sln: %(_KnowledgeBaseProject.FullPath) does not exist." />
+
+    <MSBuild Condition="'$(_KnowledgeBaseBuilds)' == 'true' And '@(_KnowledgeBaseToRestore)' != ''"
+             Projects="@(_KnowledgeBaseToRestore)" Targets="Restore" Properties="Configuration=$(Configuration);LocalKnowledgeBaseRestore=true" />
+    <MSBuild Condition="'$(_KnowledgeBaseBuilds)' == 'true'"
+             Projects="@(_KnowledgeBaseProject)" Targets="Build" Properties="Configuration=$(Configuration);TargetFramework=net48" />
+
+    <ItemGroup>
+      <_LocalKnowledgeBaseAssembly Include="@(LocalKnowledgeBasePackage)">
+        <HintPath>$(LocalKnowledgeBase)\src\%(Identity)\bin\$(Configuration)\net48\%(Identity).dll</HintPath>
+        <NuGetPackageId>%(Identity)</NuGetPackageId>
+        <Private>False</Private>
+      </_LocalKnowledgeBaseAssembly>
+      <Reference Remove="@(_LocalKnowledgeBaseAssembly)" MatchOnMetadata="NuGetPackageId" />
+      <Reference Include="@(_LocalKnowledgeBaseAssembly)" />
+    </ItemGroup>
+    <Message Importance="high" Text="  $(MSBuildProjectName): @(LocalKnowledgeBasePackage, ', ') from $(LocalKnowledgeBase), not from the packages" />
+  </Target>
+</Project>

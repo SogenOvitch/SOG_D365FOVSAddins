@@ -4,6 +4,9 @@ using Microsoft.Dynamics.Framework.Tools.MetaModel.Core;
 using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell.Interop;
 
+// Core has one too.
+using IRootElement = Microsoft.Dynamics.Framework.Tools.MetaModel.Automation.IRootElement;
+
 using System;
 using System.IO;
 using System.Linq;
@@ -54,6 +57,16 @@ namespace D365Addins.SharedUtils
         {
             var document = DesignerDocuments.Find(elementName, metadataType);
             return document == null ? null : new DesignerFile(document, metadataType, elementName);
+        }
+
+        /// <summary>
+        /// The element as its designer has it, unsaved changes included, when it is open; else as on disk. Null when
+        /// there is none.
+        /// </summary>
+        public static T ReadAsOpen<T>(string elementName) where T : class, INamedObject
+        {
+            var root = Find(elementName, typeof(T))?.Root as IRootElement;
+            return root?.GetMetadataType() as T ?? MetadataSearch.Read<T>(elementName);
         }
 
         /// <summary>

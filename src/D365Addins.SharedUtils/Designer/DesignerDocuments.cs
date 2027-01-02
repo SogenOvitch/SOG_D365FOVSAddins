@@ -53,23 +53,47 @@ namespace D365Addins.SharedUtils
         /// </summary>
         public static string ActiveElementName(Type metadataType)
         {
-            EnvDTE.Document document;
-            try
-            {
-                document = Dte?.ActiveDocument;
-            }
-            catch (Exception ex) when (ex is COMException || ex is ArgumentException)
-            {
-                // No document window active.
-                return null;
-            }
-
+            var document = ActiveDocument;
             return document != null && IsOf(document, metadataType)
                 ? Path.GetFileNameWithoutExtension(document.FullName)
                 : null;
         }
 
+        /// <summary>
+        /// The element of the active document when it is of <paramref name="metadataType"/>, whether it is its designer
+        /// or its X++ editor; else null.
+        /// </summary>
+        public static string ActiveDesignerOrCodeName(Type metadataType)
+        {
+            string name = ActiveElementName(metadataType);
+            if (name != null) return name;
+
+            string prefix = metadataType.Name + "_";
+            string fileName = Path.GetFileName(ActiveDocument?.FullName);
+
+            return fileName != null && fileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+                   fileName.EndsWith(".xpp", StringComparison.OrdinalIgnoreCase)
+                ? Path.GetFileNameWithoutExtension(fileName).Substring(prefix.Length)
+                : null;
+        }
+
         private static EnvDTE.DTE Dte => MetaModelUtils.ServiceProvider?.GetService(typeof(EnvDTE.DTE)) as EnvDTE.DTE;
+
+        private static EnvDTE.Document ActiveDocument
+        {
+            get
+            {
+                try
+                {
+                    return Dte?.ActiveDocument;
+                }
+                catch (Exception ex) when (ex is COMException || ex is ArgumentException)
+                {
+                    // No document window active.
+                    return null;
+                }
+            }
+        }
 
         private static bool IsOf(EnvDTE.Document document, Type metadataType)
         {

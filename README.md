@@ -1,17 +1,22 @@
 # D365 F&O Visual Studio add-ins
 
-Five add-ins for the **Dynamics 365 Finance & Operations** developer tools in Visual Studio. They create the elements
+Nine add-ins for the **Dynamics 365 Finance & Operations** developer tools in Visual Studio. They create the elements
 that always go together (a form with its menu item, privileges and labels, a batch job with its classes, an SSRS report
-with its data provider), and fill a form design with the controls its pattern asks for.
+with its data provider), write the X++ that is always the same, and fill a form design with the controls its pattern asks
+for.
 
 One wizard, one click on Generate, and the elements are in your project.
 
 | Add-in | What it creates |
 |---|---|
-| [Create Form](#create-form) | A form, its table if you want one, display menu item, privileges, labels |
+| [Create Form](#create-form) | A form, its table if you want one, display menu item, privileges, labels; or a parameters table with its form |
 | [Create Batch Job](#create-batch-job) | Contract, service and controller classes, action menu item, privilege, labels |
 | [Create EDT](#create-edt) | An extended data type with its label, and a field typed with it in the table you started from |
 | [Create SSRS](#create-ssrs) | Contract, data provider and controller classes, temporary table, report, output menu item, privilege, labels |
+| [Create or Edit Enum](#create-or-edit-enum) | A base enum with its values and their labels, or an extension that adds values to one |
+| [Extend Method](#extend-method) | The Chain of Command method for the method you right-clicked, in an extension class; or the class alone, for an element or a part of a form |
+| [Create Methods](#create-methods) | `find`, `exist`, `construct`... and parm methods, in a class, a table or a form |
+| [Create Data Contracts from JSON](#create-data-contracts-from-json) | A data contract class for each object of a JSON message |
 | [Auto Fill Pattern Design](#auto-fill-pattern-design) | The controls of a form pattern, on a whole design or on one container |
 
 ![The Create Form wizard: names, project, label file and the label in each language](screenshots/create-form-names.png)
@@ -31,6 +36,10 @@ One wizard, one click on Generate, and the elements are in your project.
   - [Create Batch Job](#create-batch-job)
   - [Create EDT](#create-edt)
   - [Create SSRS](#create-ssrs)
+  - [Create or Edit Enum](#create-or-edit-enum)
+  - [Extend Method](#extend-method)
+  - [Create Methods](#create-methods)
+  - [Create Data Contracts from JSON](#create-data-contracts-from-json)
   - [Auto Fill Pattern Design](#auto-fill-pattern-design)
 - [Build from source](#build-from-source)
 - [Troubleshooting](#troubleshooting)
@@ -90,9 +99,9 @@ with Visual Studio closed:
 
 | From | Which add-ins | What the add-in knows |
 |---|---|---|
-| **Dynamics 365 > Addins** | All but Auto Fill Pattern Design | Your open projects |
+| **Dynamics 365 > Addins** | All but Auto Fill Pattern Design and Extend Method | Your open projects |
 | **Right-click in a designer** > Addins | All, depending on the node | The element and the node you clicked |
-| **Right-click in Solution Explorer** > SOG Add-ins (extension only) | All but Auto Fill Pattern Design | The project you clicked, selected for you |
+| **Right-click in Solution Explorer** > SOG Add-ins (extension only) | All but Auto Fill Pattern Design and Extend Method | The project you clicked, selected for you |
 
 **Started from a designer node, a wizard can also put the new element to use there.** An extra box says where, already
 ticked:
@@ -109,7 +118,7 @@ When the project you choose cannot change that element, the box is greyed out an
 
 ## The add-ins
 
-The four wizards share these pages.
+The wizards share these pages.
 
 - **Before you begin.** What the wizard needs, what it creates, and what is left to you. *Don't show this page again*
   skips it from the next time on; **Back** still leads to it.
@@ -147,6 +156,18 @@ The *Menu item and security* page suggests the names of the menu item and of the
 ![What Create Form is about to generate](screenshots/create-form-components.png)
 
 Follow it with [Auto Fill Pattern Design](#auto-fill-pattern-design) on the new form to get its controls.
+
+**Parameters form.** Tick it for the settings of a module. The wizard then creates a table like `CustParameters`, with one
+record per company and its `find()`, which creates the record the first time, and a form that calls it when it opens. You
+choose the tabs to start with:
+
+- *General tab*: an empty tab for the fields you will add to the table.
+- *Number sequences tab*: the list where users choose the number sequence of each data type of your module. It needs a
+  value of the enum `NumberSeqModule`, and stays empty until your model has a class that extends
+  `NumberSeqApplicationModule` for that module.
+- Neither: the design is empty, for you to choose a pattern.
+
+![The tabs of a parameters form and the module of its number sequences](screenshots/create-form-parameters.png)
 
 ### Create Batch Job
 
@@ -206,6 +227,76 @@ query and a `processReport()` that runs it, and the datasets of the report get t
 ![The controller page: the menu item, the label with its texts, and the privilege](screenshots/create-ssrs-controller.png)
 
 ![What Create SSRS is about to generate](screenshots/create-ssrs-components.png)
+
+### Create or Edit Enum
+
+Enter a name, or right-click an enum or one of its values. What happens depends on where the enum is:
+
+| The enum | The wizard |
+|---|---|
+| does not exist | creates it in the model of your project |
+| is in the model of your project | changes its label and its values |
+| is in another model and is extensible | adds your values to an enum extension in your model, created if there is none; the values that exist are shown in grey |
+| is in another model and is not extensible | refuses it, and says why |
+
+Each value has its label, with a text per language. The ID of a new label is `<enum>_<value>` until you change it; a label
+that exists can be used instead, with the lookup. An enum that is not extensible also has a *Value* column for the numbers.
+
+![The values of an enum, with their labels in each language](screenshots/create-enum-values.png)
+
+### Extend Method
+
+Right-click a method in the designer of a class, a table, a view, a map, a data entity or a form, also under a data source,
+a field of a data source or a control. The wizard writes the method that wraps it, with its signature and the call to
+`next`, and shows the code before it is generated.
+
+- **The class** proposed is the one of your model that extends the same element, if there is one. Otherwise it is a new one,
+  such as `CustTable_Table_MyModel_Extension` or `CustTable_Name_FC_MyModel_Extension` for a control. Check it, or enter
+  another name.
+- **A method that cannot be wrapped is refused,** with the reason: a private method, a constructor, a delegate, a final
+  method without `Wrappable(true)`, `Hookable(false)`, a method of a data source or a control that overrides nothing...
+
+A designer lists the methods an element has code for. A system method without any, such as `validateWrite` on a table that
+does not override it, cannot be right-clicked: create the class as below, and write the method in it.
+
+![The Extend Method wizard: the extension class and the code that will be written](screenshots/extend-method.png)
+
+**Without a method.** *Create Extension Class* creates the class alone, with its `ExtensionOf` attribute. Right-click what it
+extends:
+
+- a class, a table, a view, a map, a data entity or a form, or the root of an extension of one
+- a data source of a form, a field of a data source, or a control
+
+The name follows the same rule: `CustTable_CustTable_DS_MyModel_Extension` for a data source. When your model has a class for
+the same element, the wizard names it.
+
+![The Create Extension Class wizard, started on a data source](screenshots/create-extension-class.png)
+
+### Create Methods
+
+Adds methods to a class, a table or a form of your model, which you right-click or name:
+
+- **On a table:** `find`, `exist` and `findRecId`. *Key* chooses the unique index whose fields are the parameters.
+- **On a class:** `construct` and `main`.
+- **On a class or a form:** a variable and its parm method for each property you enter, with its name and its type. In a data
+  contract, the methods get `DataMember`.
+
+A method the element has already is shown in grey and left as it is. For an element of another model, start from an extension
+class of yours.
+
+![The method templates of a table, and its key](screenshots/create-methods-table.png)
+
+![Parm methods: one per property](screenshots/create-methods-parm.png)
+
+### Create Data Contracts from JSON
+
+Paste an example of the JSON, or choose *JSON schema* and paste the schema. Each object becomes a data contract class with a
+parm method per key, and objects of the same shape share a class. The next page names the classes and lists what the JSON does
+not tell, such as the type of a value that is empty.
+
+![The JSON message](screenshots/create-json-message.png)
+
+![The classes it gives](screenshots/create-json-contracts.png)
 
 ### Auto Fill Pattern Design
 
