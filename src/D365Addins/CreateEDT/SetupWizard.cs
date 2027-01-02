@@ -54,7 +54,7 @@ namespace D365Addins.CreateEDT
             _edtSearch = new EdtSearchEngine(() => _edtPage.Kind);
             _edtSearch.Prefetch(_edtPage.Kind);
             Lookups.Attach(_edtPage.ExtendsBox, new DataTypeLookupProvider(_edtSearch));
-            Lookups.Attach(_edtPage.EnumTypeBox, new EnumLookupProvider(new EnumSearchEngine()));
+            Lookups.Attach(_edtPage.EnumTypeBox, new ElementLookupProvider(new ElementSearchEngine(typeof(AxEnum))));
 
             // ---- String size and Enum type taken from Extends -------------------
             _edtPage.KindChanged += (s, e) =>

@@ -17,9 +17,13 @@ A Visual Studio extension (VSIX) that:
 2. **Adds a submenu to Solution Explorer's right-click menu** on the project, folder and element nodes of
    Finance and Operations projects. Every main-menu add-in of `D365Addins` is listed; nothing has to be declared
    here when one is added. An add-in that implements `ISolutionExplorerAddin` chooses its caption and its place there.
-3. **Tells the add-in what was right-clicked.** While an add-in started from that menu runs,
+3. **Adds add-ins to the right-click menu of the X++ editor.** Every class of `D365Addins` that implements
+   `ICodeEditorAddin` is listed there, in the files of the elements it accepts. The menu is the one of every code editor:
+   in another file, a `.cs` for instance, nothing is added.
+4. **Tells the add-in what was right-clicked.** While an add-in started from that menu runs,
    `SolutionExplorerSelection.Current` (in `D365Addins`) gives the project, the folder, and for an element its
-   name and metadata type. The wizards use it to pre-select the project.
+   name and metadata type. The wizards use it to pre-select the project. From the X++ editor, `MethodSelection` gives the
+   element, the part of the form and the method the cursor is in.
 
 Installs into Visual Studio 2022 and 2026 (`[17.0, 19.0)`, 64-bit).
 
@@ -98,10 +102,12 @@ would be listed twice.
 | File | Role |
 |---|---|
 | `source.extension.vsixmanifest` | Identity, supported Visual Studio versions; names from `Branding.props`. |
-| `AddinsPackage.vsct` | The submenu and where it is placed (project, folder, item context menus). |
-| `AddinsPackage.cs` | The package: registers the add-in folder, creates the menu. |
+| `AddinsPackage.vsct` | The submenu and where it is placed (project, folder, item context menus), and the entries of the code editor's menu. |
+| `AddinsPackage.cs` | The package: registers the add-in folder, creates the menus. |
 | `AddinFolder.cs` | Adds the `Addins` folder to the Finance and Operations add-in folders. |
-| `SolutionExplorerMenu.cs` | Shows the menu on Finance and Operations projects, lists the add-ins, starts one. |
+| `SolutionExplorerMenu.cs` | Shows the submenu on Finance and Operations projects. |
+| `CodeEditorMenu.cs` | Shows add-ins in the X++ editor. |
+| `AddinCommands.cs` | The entries of a menu that lists add-ins: their captions, which are shown, starting one. |
 | `AddinBridge.cs` | The only code that calls into `D365Addins` (add-in list, start, configuration's add-in paths). |
 | `DynamicItemMenuCommand.cs` | A menu entry repeated once per add-in. |
 | `OutputLog.cs` | The Output window pane. |

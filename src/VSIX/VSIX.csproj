@@ -64,7 +64,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AddinBridge.cs" />
+    <Compile Include="AddinCommands.cs" />
     <Compile Include="AddinFolder.cs" />
+    <Compile Include="CodeEditorMenu.cs" />
     <Compile Include="DynamicItemMenuCommand.cs" />
     <Compile Include="OutputLog.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

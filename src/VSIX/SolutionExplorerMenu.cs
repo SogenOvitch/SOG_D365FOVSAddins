@@ -3,7 +3,6 @@ using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 
 using System;
-using System.Collections.Generic;
 using System.ComponentModel.Design;
 using System.Runtime.InteropServices;
 
@@ -26,14 +25,6 @@ namespace D365Addins.Vsix
         // The project type of .rnrproj projects (VSProjectFactory in the Finance and Operations tools).
         private const string FinOpsProjectKind = "{FC65038C-1B2F-41E1-A629-BED71D161FFF}";
 
-        private readonly AsyncPackage package;
-        private IList<string> captions;
-
-        private SolutionExplorerMenu(AsyncPackage package)
-        {
-            this.package = package;
-        }
-
         public static async Task InitializeAsync(AsyncPackage package)
         {
             await package.JoinableTaskFactory.SwitchToMainThreadAsync(package.DisposalToken);
@@ -44,15 +35,14 @@ namespace D365Addins.Vsix
                 return;
             }
 
-            var menu = new SolutionExplorerMenu(package);
+            var menu = new SolutionExplorerMenu();
 
             // A submenu has no action of its own; the command exists so that its visibility can be decided.
             var subMenu = new OleMenuCommand((sender, e) => { }, new CommandID(CommandSet, SubMenuId));
             subMenu.BeforeQueryStatus += menu.OnQuerySubMenu;
             commandService.AddCommand(subMenu);
 
-            commandService.AddCommand(new DynamicItemMenuCommand(
-                new CommandID(CommandSet, FirstAddinCommandId), menu.IsAddinCommand, menu.OnStartAddin, menu.OnQueryAddin));
+            new AddinCommands(package, AddinBridge.Captions, StartAddin).AddTo(commandService, new CommandID(CommandSet, FirstAddinCommandId));
 
             OutputLog.Write("Solution Explorer menu ready.");
         }
@@ -95,91 +85,15 @@ namespace D365Addins.Vsix
             OutputLog.WriteWhenChanged(decision);
         }
 
-        private bool IsAddinCommand(int commandId)
+        private static void StartAddin(int index)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
 
-            int index = commandId - FirstAddinCommandId;
-            // The first id always belongs to the list: it is the placeholder when there is no add-in.
-            return index == 0 || (index > 0 && index < Captions.Count);
-        }
-
-        private void OnQueryAddin(object sender, EventArgs e)
-        {
-            ThreadHelper.ThrowIfNotOnUIThread();
-
-            var command = (DynamicItemMenuCommand)sender;
-            int index = IndexOf(command);
-
-            if (index < Captions.Count)
-            {
-                command.Text = Captions[index];
-                command.Visible = true;
-                command.Enabled = true;
-            }
-            else
-            {
-                // No add-in at all: leave the placeholder text of the .vsct, greyed out.
-                command.Visible = index == 0;
-                command.Enabled = false;
-            }
-
-            // The match belongs to this query only.
-            command.MatchedCommandId = 0;
-        }
-
-        private void OnStartAddin(object sender, EventArgs e)
-        {
-            ThreadHelper.ThrowIfNotOnUIThread();
-
-            int index = IndexOf((DynamicItemMenuCommand)sender);
             object hierarchy;
             uint itemId;
-            if (index >= Captions.Count || !TryGetSelectedNode(out hierarchy, out itemId))
+            if (DescribeSelection(out hierarchy, out itemId) == null)
             {
-                return;
-            }
-
-            try
-            {
-                OutputLog.Write("Starting " + Captions[index] + ".");
                 AddinBridge.Start(index, hierarchy, itemId);
-            }
-            catch (Exception ex)
-            {
-                OutputLog.WriteOnce("Starting " + Captions[index] + " failed", ex);
-                ShowError(ex);
-            }
-        }
-
-        private static int IndexOf(DynamicItemMenuCommand command)
-        {
-            int commandId = command.MatchedCommandId == 0 ? FirstAddinCommandId : command.MatchedCommandId;
-            return commandId - FirstAddinCommandId;
-        }
-
-        /// <summary>The menu texts of the add-ins; empty when the add-in assembly cannot be used here.</summary>
-        private IList<string> Captions
-        {
-            get
-            {
-                ThreadHelper.ThrowIfNotOnUIThread();
-
-                if (captions == null)
-                {
-                    try
-                    {
-                        captions = AddinBridge.Captions();
-                        OutputLog.Write("Add-ins found: " + (captions.Count == 0 ? "none" : string.Join(", ", captions)) + ".");
-                    }
-                    catch (Exception ex)
-                    {
-                        // Typically the Finance and Operations tools are not installed: nothing to offer.
-                        OutputLog.WriteOnce("Listing the add-ins failed", ex);
-                        captions = new List<string>();
-                    }
-                }
-                return captions;
             }
         }
 
@@ -196,13 +110,6 @@ namespace D365Addins.Vsix
                 OutputLog.WriteOnce("Reading the selected node failed", ex);
                 return false;
             }
-        }
-
-        private static bool TryGetSelectedNode(out object hierarchy, out uint itemId)
-        {
-            ThreadHelper.ThrowIfNotOnUIThread();
-
-            return DescribeSelection(out hierarchy, out itemId) == null;
         }
 
         /// <summary>
@@ -286,17 +193,6 @@ namespace D365Addins.Vsix
 
             var project = automationObject as EnvDTE.Project;
             return project == null ? null : project.Kind;
-        }
-
-        private void ShowError(Exception ex)
-        {
-            VsShellUtilities.ShowMessageBox(
-                package,
-                ex.Message,
-                AddinResources.BrandMenuCaption,
-                OLEMSGICON.OLEMSGICON_WARNING,
-                OLEMSGBUTTON.OLEMSGBUTTON_OK,
-                OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
         }
     }
 }

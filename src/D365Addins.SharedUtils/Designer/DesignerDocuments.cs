@@ -79,7 +79,8 @@ namespace D365Addins.SharedUtils
 
         private static EnvDTE.DTE Dte => MetaModelUtils.ServiceProvider?.GetService(typeof(EnvDTE.DTE)) as EnvDTE.DTE;
 
-        private static EnvDTE.Document ActiveDocument
+        /// <summary>The document of the active window, or null.</summary>
+        public static EnvDTE.Document ActiveDocument
         {
             get
             {

@@ -159,43 +159,67 @@ namespace D365Addins.SharedUtils
             return new LabelLookupProvider(Labels, Labels.Languages, () => Labels.FindLanguage(NameProjectLabelPage.PrimaryLanguage));
         }
 
-        /// <summary>The ID of the label in the label file chosen; null when it is one of another file.</summary>
-        private string OwnLabelId => D365KnowledgeBase.Labels.LabelReference.IsReference(NamePage.LabelId)
-            ? SelectedLabelFile?.IdOf(NamePage.LabelId)
-            : NamePage.LabelId;
-
         /// <summary>
-        /// The ID of a label that goes with the one chosen. It is created in the label file chosen, so when the label
-        /// is one of another file, it is named after the element.
+        /// A security privilege to name, for a <see cref="MenuItemFieldSet"/>, with a label of its own: the ID of the label
+        /// chosen and its texts, each with a suffix, until the user writes others.
         /// </summary>
-        private string CompanionLabelId(string suffix)
+        /// <param name="suffix">Ends the name of the privilege and the ID of its label.</param>
+        /// <param name="textSuffix">Ends the texts of its label. Of no use when the label has to exist.</param>
+        protected PrivilegeField Privilege(string suffix, string hint, string textSuffix = null,
+                                           string caption = "Security privilege name", string labelCaption = "Privilege label")
         {
-            return (OwnLabelId ?? NamePage.TechnicalName) + suffix;
+            // One that has to exist is for the user to find: nothing tells its ID.
+            var label = new CompanionLabel(NamePage.LabelFields, labelCaption,
+                NamePage.LabelFields.MustExist ? null : suffix, textSuffix);
+            // It is created in the label file chosen: not named after a label of another file, but after the element.
+            if (!NamePage.LabelFields.MustExist) label.MainId = () => OwnIdOf(NamePage.LabelId) ?? NamePage.TechnicalName;
+            Lookups.Attach(label.LabelIdBox, LabelLookup());
+
+            return new PrivilegeField(suffix, caption, hint) { Label = label };
         }
 
-        /// <summary>Reference to the label chosen, or to the one that goes with it under that suffix.</summary>
-        protected string LabelReference(string suffix = null)
+        /// <summary>The ID of a label in the label file chosen; null when it is one of another file.</summary>
+        private string OwnIdOf(string labelId)
         {
-            if (!string.IsNullOrEmpty(suffix)) return SelectedLabelFile.Reference(CompanionLabelId(suffix));
-            return OwnLabelId == null ? NamePage.LabelId : SelectedLabelFile.Reference(OwnLabelId);
+            return D365KnowledgeBase.Labels.LabelReference.IsReference(labelId) ? SelectedLabelFile?.IdOf(labelId) : labelId;
+        }
+
+        /// <summary>Reference to the label chosen.</summary>
+        protected string LabelReference()
+        {
+            return ReferenceTo(NamePage.LabelId);
+        }
+
+        /// <summary>Reference to the label of a privilege.</summary>
+        protected string LabelReference(PrivilegeField privilege)
+        {
+            return ReferenceTo(privilege.Label.LabelId);
+        }
+
+        private string ReferenceTo(string labelId)
+        {
+            string ownId = OwnIdOf(labelId);
+            return ownId == null ? labelId : SelectedLabelFile.Reference(ownId);
         }
 
         /// <summary>The label chosen.</summary>
         protected LabelComponent Label()
         {
-            return OwnLabelId == null
-                ? new LabelComponent(NamePage.LabelId)
-                : new LabelComponent(SelectedProject, SelectedLabelFile, OwnLabelId, NamePage.Languages, NamePage.LabelDescription);
+            return Label(NamePage.LabelId, NamePage.Languages, NamePage.LabelDescription);
         }
 
-        /// <summary>
-        /// A label that goes with the one chosen: named after it with <paramref name="idSuffix"/>, its texts followed by
-        /// <paramref name="textSuffix"/>.
-        /// </summary>
-        protected LabelComponent Label(string idSuffix, string textSuffix)
+        /// <summary>The label of a privilege.</summary>
+        protected LabelComponent Label(PrivilegeField privilege)
         {
-            return new LabelComponent(SelectedProject, SelectedLabelFile, CompanionLabelId(idSuffix),
-                NamePage.LanguagesWithConcat(suffix: textSuffix), NamePage.LabelDescription);
+            return Label(privilege.Label.LabelId, privilege.Label.Texts, privilege.Label.LabelDescription);
+        }
+
+        private LabelComponent Label(string labelId, IEnumerable<LanguageEntry> texts, string description)
+        {
+            string ownId = OwnIdOf(labelId);
+            return ownId == null
+                ? new LabelComponent(labelId)
+                : new LabelComponent(SelectedProject, SelectedLabelFile, ownId, texts, description);
         }
 
         /// <summary>Per user, under the name of the product the add-ins are branded with.</summary>

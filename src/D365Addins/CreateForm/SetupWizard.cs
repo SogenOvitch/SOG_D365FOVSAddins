@@ -80,8 +80,10 @@ namespace D365Addins.CreateForm
             }
 
             _menuItem = new MenuItemFieldSet(
-                new PrivilegeField("View", "View privilege name", "Users will need this privilege to open the form and read its data."),
-                new PrivilegeField("Maintain", "Maintain privilege name", "Users will need this privilege to create, change and delete its data."))
+                Privilege("View", "Users will need this privilege to open the form and read its data.", " (read)",
+                    "View privilege name", "View label"),
+                Privilege("Maintain", "Users will need this privilege to create, change and delete its data.", " (delete)",
+                    "Maintain privilege name", "Maintain label"))
             {
                 MenuItemHint = "Users will open the form from this display menu item.",
                 MenuItemCheck = NameCheck(typeof(AxMenuItemDisplay), "A display menu item"),
@@ -89,6 +91,7 @@ namespace D365Addins.CreateForm
             };
             _menuItem.Follow(NamePage.TechnicalNameBox);
             Pages.Add(new MenuItemPage(_menuItem));
+            _menuItem.AddLabelTexts(NamePage.LabelFields);
 
             AddReviewPage();
         }
@@ -121,8 +124,8 @@ namespace D365Addins.CreateForm
             {
                 // Each one knows how to generate itself.
                 Label(),
-                Label("View", " (read)"),
-                Label("Maintain", " (delete)"),
+                Label(_menuItem.Privileges[0]),
+                Label(_menuItem.Privileges[1]),
             };
 
             if (_parametersBox.Checked)
@@ -149,9 +152,9 @@ namespace D365Addins.CreateForm
                 new MenuItemDisplayComponent(project, _menuItem.MenuItemName,
                     MenuItemObjectType.Form, NamePage.TechnicalName, LabelReference()),
                 new PrivilegeComponent(project, _menuItem.Privileges[0].Name, _menuItem.MenuItemName,
-                    EntryPointType.MenuItemDisplay, AccessGrant.ConstructGrantRead(), LabelReference("View")),
+                    EntryPointType.MenuItemDisplay, AccessGrant.ConstructGrantRead(), LabelReference(_menuItem.Privileges[0])),
                 new PrivilegeComponent(project, _menuItem.Privileges[1].Name, _menuItem.MenuItemName,
-                    EntryPointType.MenuItemDisplay, AccessGrant.ConstructGrantDelete(), LabelReference("Maintain")),
+                    EntryPointType.MenuItemDisplay, AccessGrant.ConstructGrantDelete(), LabelReference(_menuItem.Privileges[1])),
             });
 
             // After the menu item it points to.

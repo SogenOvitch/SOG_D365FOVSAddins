@@ -47,7 +47,7 @@ namespace D365Addins.CreateEditEnum
             AddNamePage("Enum name", NewNameHint, typeof(AxEnum), "An enum", LabelRows.LabelFile);
             NamePage.TechnicalNameCheck = name => EnumTarget.Of(name, SelectedProject).Problem;
             NamePage.LabelIdFollower.Stop(); // an enum that exists has its label: see ShowLabel
-            Lookups.Attach(NamePage.TechnicalNameBox, new EnumLookupProvider(new EnumSearchEngine()));
+            Lookups.Attach(NamePage.TechnicalNameBox, new ElementLookupProvider(new ElementSearchEngine(typeof(AxEnum))));
 
             _enumPage = new EnumPage(NamePage.LabelFields);
             _enumPage.Entered += (s, e) => ShowEnum();

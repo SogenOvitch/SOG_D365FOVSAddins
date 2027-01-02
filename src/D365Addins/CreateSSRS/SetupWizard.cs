@@ -59,10 +59,10 @@ namespace D365Addins.CreateSSRS
             _providerPage.Entered += (s, e) => _providerPage.SuggestTableName(NamePage.TechnicalName, "Tmp");
 
             _controllerPage = AddClassPage("Controller",
-                "Name the controller class, the menu item and the security privilege used to run the report, and choose their label.",
+                "Name the controller class, the menu item and the security privilege used to run the report, and choose their labels.",
                 "Controller");
             _menuItem = new MenuItemFieldSet(
-                new PrivilegeField("View", hint: "Users will need this privilege to run the report."))
+                Privilege("View", "Users will need this privilege to run the report.", " (read)"))
             {
                 MenuItemHint = "Users will run the report from this output menu item.",
                 MenuItemCheck = NameCheck(typeof(AxMenuItemOutput), "An output menu item"),
@@ -74,6 +74,7 @@ namespace D365Addins.CreateSSRS
             // The label goes with the menu item, and its languages fill the bottom of the page.
             NamePage.LabelFields.InsertInto(_controllerPage, _controllerPage.RowAfter(_menuItem.MenuItemNameBox));
             NamePage.LabelFields.AddLanguages();
+            _menuItem.AddLabelTextsTo(NamePage.LanguagesGrid);
 
             // ---- Lookups --------------------------------------------------------
             Lookups.Attach(_providerPage.Grid, _providerPage.TypeColumn,
@@ -96,7 +97,7 @@ namespace D365Addins.CreateSSRS
             {
                 // Each one knows how to generate itself.
                 Label(),
-                Label("View", " (read)"),
+                Label(_menuItem.Privileges[0]),
                 new DataContractComponent(project,
                     _contractPage.TechnicalName, _contractPage.Properties),
                 new DataProviderComponent(project, _providerPage.TechnicalName,
@@ -108,7 +109,7 @@ namespace D365Addins.CreateSSRS
                 new MenuItemOutputComponent(project, _menuItem.MenuItemName,
                     MenuItemObjectType.Class, _controllerPage.TechnicalName, LabelReference()),
                 new PrivilegeComponent(project, _menuItem.Privileges[0].Name, _menuItem.MenuItemName,
-                    EntryPointType.MenuItemOutput, AccessGrant.ConstructGrantRead(), LabelReference("View")),
+                    EntryPointType.MenuItemOutput, AccessGrant.ConstructGrantRead(), LabelReference(_menuItem.Privileges[0])),
             };
 
             if (_providerPage.CreateTable == true)

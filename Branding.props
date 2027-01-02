@@ -31,9 +31,7 @@
     <AddinResource Include="CreateSSRS" Value="$(BrandName) Create SSRS" />
     <AddinResource Include="CreateContractsFromJson" Value="$(BrandName) Create Contracts from JSON" />
     <AddinResource Include="CreateEditEnum" Value="$(BrandName) Create or Edit Enum" />
-    <AddinResource Include="ExtendMethod" Value="$(BrandName) Extend Method" />
-    <AddinResource Include="CreateExtensionClass" Value="$(BrandName) Create Extension Class" />
-    <AddinResource Include="CreateMethods" Value="$(BrandName) Create Methods" />
+    <AddinResource Include="CreateOrExtendMethods" Value="$(BrandName) Create or Extend Methods" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,6 +1,8 @@
 ﻿using D365KnowledgeBase.XppCodeGen;
+using D365KnowledgeBase.XppTemplate;
 
 using Microsoft.Dynamics.AX.Metadata.Collections;
+using Microsoft.Dynamics.AX.Metadata.Core.Collections;
 using Microsoft.Dynamics.AX.Metadata.Core.MetaModel;
 using Microsoft.Dynamics.AX.Metadata.MetaModel;
 
@@ -14,8 +16,8 @@ using WizardKit.Templates;
 namespace D365Addins.SharedUtils
 {
     /// <summary>
-    /// Adds methods to a class, a table, a form... of the project's model, with the variables they need, then adds the
-    /// element to the project. A method the element has already is left as it is.
+    /// Adds methods to a class, a table, a form... of the project's model, or to a part of the form, with the variables they
+    /// need, then adds the element to the project. A method the element has already is left as it is.
     /// </summary>
     /// <typeparam name="T">The root metadata type: <c>AxClass</c>, <c>AxTable</c>...</typeparam>
     public sealed class MethodComponent<T> : Artifact
@@ -28,19 +30,22 @@ namespace D365Addins.SharedUtils
         private readonly IReadOnlyList<XppMethod> methods;
         private readonly IReadOnlyList<XppField> variables;
         private readonly Func<T> create;
+        private readonly ExtensionTarget part;
 
         /// <param name="artifactType">What the methods are, such as "Chain of Command method".</param>
         /// <param name="variables">The variables to declare in the class or the form, unless it has them; null for none.</param>
         /// <param name="create">Makes the element when there is none. Without it, the element has to exist.</param>
+        /// <param name="part">The data source, the field or the control of the form that the methods go in; null for the element itself.</param>
         public MethodComponent(D365Project project, string artifactType, string elementName, IReadOnlyList<XppMethod> methods,
-                               IReadOnlyList<XppField> variables = null, Func<T> create = null)
-            : base(artifactType, elementName + "." + string.Join(", ", methods.Select(x => x.Name)))
+                               IReadOnlyList<XppField> variables = null, Func<T> create = null, ExtensionTarget part = null)
+            : base(artifactType, elementName + "." + (part == null ? null : part.PartName + ".") + string.Join(", ", methods.Select(x => x.Name)))
         {
             this.project = project;
             this.elementName = elementName;
             this.methods = methods;
             this.variables = variables ?? new XppField[0];
             this.create = create;
+            this.part = part;
             ExistingRule = ExistingArtifactRule.Keep;
         }
 
@@ -69,7 +74,9 @@ namespace D365Addins.SharedUtils
 
             foreach (var method in methods.Where(x => Find(element, x.Name) == null))
             {
-                element.AddMethod(new AxMethod { Name = method.Name, Source = XppWriter.Method(method, 1) });
+                var added = new AxMethod { Name = method.Name, Source = XppWriter.Method(method, Indent) };
+                if (part == null) element.AddMethod(added);
+                else PartOf(element).Add(added);
             }
 
             if (element is AxClass axClass) XppCompilerMetadata.TryPopulate(axClass, MetaModelUtils.MetadataProvider);
@@ -89,6 +96,15 @@ namespace D365Addins.SharedUtils
             declaration.Source = XppDeclaration.AddField(declaration.Source, variable);
         }
 
+        /// <summary>In the code of a form, its parts are classes inside its own, and a field is inside its data source.</summary>
+        private int Indent => part == null ? 1 : part.Kind == XppElementKind.FormDataField ? 3 : 2;
+
+        private KeyedObjectCollection<AxMethod> PartOf(T element)
+        {
+            return FormParts.MethodsOf(element as AxForm, part)
+                ?? throw new InvalidOperationException("There is no " + part.DisplayText + " any more.");
+        }
+
         /// <summary>
         /// An open X++ editor has its designer open too, hidden, and the change goes through it. Should the designer not
         /// be found, writing the file would leave the editor with the old code, for its next save to put back.
@@ -101,9 +117,9 @@ namespace D365Addins.SharedUtils
             }
         }
 
-        private static AxMethod Find(T element, string name)
+        private AxMethod Find(T element, string name)
         {
-            return Enumerable.Range(0, element.MethodCount()).Select(element.GetMethod)
+            return (part == null ? Enumerable.Range(0, element.MethodCount()).Select(element.GetMethod) : PartOf(element))
                 .FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
         }
     }

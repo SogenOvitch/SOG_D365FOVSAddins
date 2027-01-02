@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
-  <!-- Where the commands of this package appear. The package only declares a submenu and a placeholder for a
-       dynamic list; the entries of the list are the add-ins found at run time (SolutionExplorerMenu.cs).
+  <!-- Where the commands of this package appear. The package only declares a submenu and placeholders for two
+       dynamic lists; their entries are the add-ins found at run time (SolutionExplorerMenu.cs, CodeEditorMenu.cs).
        The submenu text names a value of Branding.props: Branding.targets compiles a copy of this file, with the value
        in it, from obj\<Configuration>\Branding. -->
 
@@ -32,6 +32,10 @@
       <Group guid="guidAddinsCmdSet" id="AddinsGroup" priority="0x0100">
         <Parent guid="guidAddinsCmdSet" id="AddinsMenu" />
       </Group>
+      <!-- Right in the context menu of the code editors: there are few add-ins for them. -->
+      <Group guid="guidAddinsCmdSet" id="CodeEditorGroup" priority="0x0700">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_CODEWIN" />
+      </Group>
     </Groups>
 
     <Buttons>
@@ -41,6 +45,17 @@
         <Parent guid="guidAddinsCmdSet" id="AddinsGroup" />
         <CommandFlag>DynamicItemStart</CommandFlag>
         <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>TextChanges</CommandFlag>
+        <Strings>
+          <ButtonText>No add-in found</ButtonText>
+        </Strings>
+      </Button>
+      <!-- The same for the X++ editor. Hidden until the package says otherwise: the menu is that of every code editor. -->
+      <Button guid="guidAddinsCmdSet" id="cmdidFirstCodeEditorAddin" priority="0x0100" type="Button">
+        <Parent guid="guidAddinsCmdSet" id="CodeEditorGroup" />
+        <CommandFlag>DynamicItemStart</CommandFlag>
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
         <CommandFlag>TextChanges</CommandFlag>
         <Strings>
           <ButtonText>No add-in found</ButtonText>
@@ -63,13 +78,15 @@
   <Symbols>
     <GuidSymbol name="guidAddinsPackage" value="{6f912369-c0da-4b30-8972-a048c4c58dcd}" />
 
-    <!-- Keep in step with SolutionExplorerMenu.cs. The add-ins take the ids from cmdidFirstAddin upwards,
-         so every other id stays above 0x1000. -->
+    <!-- Keep in step with SolutionExplorerMenu.cs and CodeEditorMenu.cs. The add-ins take the ids from cmdidFirstAddin
+         and from cmdidFirstCodeEditorAddin upwards, so every other id stays above 0x1000. -->
     <GuidSymbol name="guidAddinsCmdSet" value="{cc9dd065-8863-44ea-89e4-af321e72ede4}">
       <IDSymbol name="cmdidFirstAddin" value="0x0100" />
+      <IDSymbol name="cmdidFirstCodeEditorAddin" value="0x0200" />
       <IDSymbol name="AddinsMenu" value="0x1000" />
       <IDSymbol name="AddinsContextGroup" value="0x1010" />
       <IDSymbol name="AddinsGroup" value="0x1020" />
+      <IDSymbol name="CodeEditorGroup" value="0x1030" />
     </GuidSymbol>
   </Symbols>
 </CommandTable>

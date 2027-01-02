@@ -11,7 +11,7 @@ namespace D365Addins.SharedUtils
         /// <summary>Add it to a page as a row that fills what is left.</summary>
         public static TextBox Create()
         {
-            return new TextBox
+            return new Box
             {
                 Multiline = true,
                 ReadOnly = true,
@@ -21,6 +21,15 @@ namespace D365Addins.SharedUtils
                 Font = new Font("Consolas", 9f),
                 BackColor = WizardTheme.ContentBackColor,
             };
+        }
+
+        /// <summary>A text box asks for the height of its whole text: the page would scroll instead of the box.</summary>
+        private sealed class Box : TextBox
+        {
+            public override Size GetPreferredSize(Size proposedSize)
+            {
+                return new Size(base.GetPreferredSize(proposedSize).Width, Font.Height * 5);
+            }
         }
     }
 }

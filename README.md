@@ -1,6 +1,6 @@
 # D365 F&O Visual Studio add-ins
 
-Nine add-ins for the **Dynamics 365 Finance & Operations** developer tools in Visual Studio. They create the elements
+Eight add-ins for the **Dynamics 365 Finance & Operations** developer tools in Visual Studio. They create the elements
 that always go together (a form with its menu item, privileges and labels, a batch job with its classes, an SSRS report
 with its data provider), write the X++ that is always the same, and fill a form design with the controls its pattern asks
 for.
@@ -14,8 +14,7 @@ One wizard, one click on Generate, and the elements are in your project.
 | [Create EDT](#create-edt) | An extended data type with its label, and a field typed with it in the table you started from |
 | [Create SSRS](#create-ssrs) | Contract, data provider and controller classes, temporary table, report, output menu item, privilege, labels |
 | [Create or Edit Enum](#create-or-edit-enum) | A base enum with its values and their labels, or an extension that adds values to one |
-| [Extend Method](#extend-method) | The Chain of Command method for the method you right-clicked, in an extension class; or the class alone, for an element or a part of a form |
-| [Create Methods](#create-methods) | `find`, `exist`, `construct`... and parm methods, in a class, a table or a form |
+| [Create or Extend Methods](#create-or-extend-methods) | Chain of Command methods in an extension class, overrides, `find`, `exist`, `construct`... and parm methods, for an element or a part of a form |
 | [Create Data Contracts from JSON](#create-data-contracts-from-json) | A data contract class for each object of a JSON message |
 | [Auto Fill Pattern Design](#auto-fill-pattern-design) | The controls of a form pattern, on a whole design or on one container |
 
@@ -37,8 +36,7 @@ One wizard, one click on Generate, and the elements are in your project.
   - [Create EDT](#create-edt)
   - [Create SSRS](#create-ssrs)
   - [Create or Edit Enum](#create-or-edit-enum)
-  - [Extend Method](#extend-method)
-  - [Create Methods](#create-methods)
+  - [Create or Extend Methods](#create-or-extend-methods)
   - [Create Data Contracts from JSON](#create-data-contracts-from-json)
   - [Auto Fill Pattern Design](#auto-fill-pattern-design)
 - [Build from source](#build-from-source)
@@ -64,8 +62,8 @@ the two ways below, not both.
 2. Double-click `D365Addins.Vsix.vsix` and pick your Visual Studio versions.
 3. Start Visual Studio and wait a few seconds before opening the Dynamics 365 menu for the first time.
 
-The extension also adds the add-ins to the right-click menu of Solution Explorer. Details are in its
-[own page](src/VSIX/README.md).
+The extension also adds the add-ins to the right-click menu of Solution Explorer, and Create or Extend Methods to that of
+the X++ editor. Details are in its [own page](src/VSIX/README.md).
 
 ### With the DLL only
 
@@ -99,9 +97,10 @@ with Visual Studio closed:
 
 | From | Which add-ins | What the add-in knows |
 |---|---|---|
-| **Dynamics 365 > Addins** | All but Auto Fill Pattern Design and Extend Method | Your open projects |
+| **Dynamics 365 > Addins** | All but Auto Fill Pattern Design | Your open projects |
 | **Right-click in a designer** > Addins | All, depending on the node | The element and the node you clicked |
-| **Right-click in Solution Explorer** > SOG Add-ins (extension only) | All but Auto Fill Pattern Design and Extend Method | The project you clicked, selected for you |
+| **Right-click in Solution Explorer** > SOG Add-ins (extension only) | All but Auto Fill Pattern Design | The project you clicked, selected for you |
+| **Right-click in the X++ editor** (extension only) | Create or Extend Methods | The element, the part of the form and the method the cursor is in |
 
 **Started from a designer node, a wizard can also put the new element to use there.** An extra box says where, already
 ticked:
@@ -132,6 +131,10 @@ The wizards share these pages.
 it in the lookup or type its ID: its texts are shown and it is reused. A label of another file is given by its full
 reference, such as `@SYS7149`.
 
+**The label of a privilege** has its own ID, beside the name of the privilege: the label of the element with the same suffix,
+such as `MyReportView`, until you change it. Its texts are proposed from those of the main label, such as *My report (read)*.
+Type over one to change it; clear it to get the proposed text back.
+
 **Names are checked on their page.** A name that X++ does not accept, or that another model already uses, is refused.
 
 **What exists already in the model of your project** is marked *Already exists* on the last page. It is left as it is,
@@ -151,7 +154,7 @@ Creates:
 - the *View* and *Maintain* privileges on it
 - the labels of the form and of the privileges
 
-The *Menu item and security* page suggests the names of the menu item and of the privileges.
+The *Menu item and security* page suggests the names of the menu item and of the privileges, and the labels of the privileges.
 
 ![What Create Form is about to generate](screenshots/create-form-components.png)
 
@@ -181,7 +184,7 @@ Creates a job on the SysOperation framework:
 - the labels of the job and of the privilege
 
 A page for each class suggests its name from the name of the job. The *Controller* page also names the menu item and the
-privilege.
+privilege, and proposes the label of the privilege.
 
 ![The data contract page, with the suggested class name](screenshots/create-batch-contract.png)
 
@@ -211,7 +214,7 @@ Creates a report from its parameters and its data, without leaving the wizard:
 - the labels
 
 The *Type* and *Table* columns have lookups: data types for the contract, tables for the data provider. The *Controller*
-page also names the menu item and the privilege, and chooses their label.
+page also names the menu item and the privilege, and chooses the label of each.
 
 **A label for each parameter** (optional, with a lookup): *Label ID* takes a label that exists, such as `@SYS7149`, and shows
 its en-US text. A type that has a label proposes it, in grey: the report dialog shows that one without any code. Choose
@@ -224,7 +227,7 @@ query and a `processReport()` that runs it, and the datasets of the report get t
 
 ![The data provider page: the query, the table to create and the datasets](screenshots/create-ssrs-provider.png)
 
-![The controller page: the menu item, the label with its texts, and the privilege](screenshots/create-ssrs-controller.png)
+![The controller page: the menu item, the privilege, and the labels of both with their texts](screenshots/create-ssrs-controller.png)
 
 ![What Create SSRS is about to generate](screenshots/create-ssrs-components.png)
 
@@ -244,49 +247,44 @@ that exists can be used instead, with the lookup. An enum that is not extensible
 
 ![The values of an enum, with their labels in each language](screenshots/create-enum-values.png)
 
-### Extend Method
+### Create or Extend Methods
 
-Right-click a method in the designer of a class, a table, a view, a map, a data entity or a form, also under a data source,
-a field of a data source or a control. The wizard writes the method that wraps it, with its signature and the call to
-`next`, and shows the code before it is generated.
+Extends methods with Chain of Command, and adds new ones. Start it on a class, a table, a view, a map, a data entity or a
+form, on a data source, a field of a data source or a control of a form, or on any of their methods: in a designer, or in the
+X++ editor with a right-click in the code.
 
-- **The class** proposed is the one of your model that extends the same element, if there is one. Otherwise it is a new one,
-  such as `CustTable_Table_MyModel_Extension` or `CustTable_Name_FC_MyModel_Extension` for a control. Check it, or enter
-  another name.
-- **A method that cannot be wrapped is refused,** with the reason: a private method, a constructor, a delegate, a final
-  method without `Wrappable(true)`, `Hookable(false)`, a method of a data source or a control that overrides nothing...
+**Element.** Choose the type, then the element: its lookup lists the elements of that type. For a part of a form, a second
+lookup lists its data sources, fields or controls. *Write to* tells where the methods go:
 
-A designer lists the methods an element has code for. A system method without any, such as `validateWrite` on a table that
-does not override it, cannot be right-clicked: create the class as below, and write the method in it.
+- **The element itself,** when it is in the model of your project: a class, a table, a view, a map, a data entity, a form, or a
+  data source, a field or a control of that form. You can choose an extension class instead.
+- **An extension class,** always for an element of another model. The one proposed is that of your model which extends the
+  same element, if there is one. Otherwise it is a new one, such as `CustTable_Table_MyModel_Extension`, or
+  `CustTable_Name_FC_MyModel_Extension` for a control. Check it, or enter another name.
 
-![The Extend Method wizard: the extension class and the code that will be written](screenshots/extend-method.png)
+![The element, and the extension class the methods go into](screenshots/methods-element.png)
 
-**Without a method.** *Create Extension Class* creates the class alone, with its `ExtensionOf` attribute. Right-click what it
-extends:
+**Existing methods.** All those the element has code for, those it inherits, and those of the system, whether it overrides
+them or not: `insert` on a table, `active` on a data source, `modified` on a control... Tick the ones you want. The wizard
+writes each with its signature and its call to `next`, or to `super` in the element itself. A method that cannot be wrapped is
+in grey, with the reason: a private method, a constructor, a final method without `Wrappable(true)`, `Hookable(false)`, a
+method of a control that overrides nothing... The method you started on is ticked already.
 
-- a class, a table, a view, a map, a data entity or a form, or the root of an extension of one
-- a data source of a form, a field of a data source, or a control
+![The methods of a table, its own and those of the system](screenshots/methods-existing.png)
 
-The name follows the same rule: `CustTable_CustTable_DS_MyModel_Extension` for a data source. When your model has a class for
-the same element, the wizard names it.
+**New methods.** On a table, `find`, `exist` and `findRecId`; *Key* chooses the unique index whose fields are the parameters.
+On a class, `construct` and `main` (`main` only in the class itself).
 
-![The Create Extension Class wizard, started on a data source](screenshots/create-extension-class.png)
+![The method templates of a table, and its key](screenshots/methods-new.png)
 
-### Create Methods
+**Parm methods.** On a class or a form, or in the extension class of a part of a form: a variable and its parm method for each property you enter, with its
+name and its type. In a data contract, the methods get `DataMember`.
 
-Adds methods to a class, a table or a form of your model, which you right-click or name:
+![Parm methods: one per property](screenshots/methods-parm.png)
 
-- **On a table:** `find`, `exist` and `findRecId`. *Key* chooses the unique index whose fields are the parameters.
-- **On a class:** `construct` and `main`.
-- **On a class or a form:** a variable and its parm method for each property you enter, with its name and its type. In a data
-  contract, the methods get `DataMember`.
+**Code** shows what will be written. Go through the pages without choosing any method to create the extension class alone.
 
-A method the element has already is shown in grey and left as it is. For an element of another model, start from an extension
-class of yours.
-
-![The method templates of a table, and its key](screenshots/create-methods-table.png)
-
-![Parm methods: one per property](screenshots/create-methods-parm.png)
+![The code that will be written](screenshots/methods-code.png)
 
 ### Create Data Contracts from JSON
 

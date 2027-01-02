@@ -56,7 +56,7 @@ namespace D365Addins.CreateBatchJob
                 "Controller");
 
             _menuItem = new MenuItemFieldSet(
-                new PrivilegeField("Maintain", hint: "Users will need this privilege to run the batch job."))
+                Privilege("Maintain", "Users will need this privilege to run the batch job.", " (delete)"))
             {
                 MenuItemHint = "Users will run the batch job from this action menu item.",
                 MenuItemCheck = NameCheck(typeof(AxMenuItemAction), "An action menu item"),
@@ -64,6 +64,7 @@ namespace D365Addins.CreateBatchJob
             };
             _menuItem.InsertInto(_controllerPage, _controllerPage.RowAfter(_controllerPage.TechnicalNameBox));
             _menuItem.Follow(NamePage.TechnicalNameBox);
+            _menuItem.AddLabelTexts(NamePage.LabelFields);
 
             AddReviewPage();
         }
@@ -76,7 +77,7 @@ namespace D365Addins.CreateBatchJob
             {
                 // Each one knows how to generate itself.
                 Label(),
-                Label("Maintain", " (delete)"),
+                Label(_menuItem.Privileges[0]),
                 new EmptyDataContractComponent(project,
                     _contractPage.TechnicalName),
                 new EmptyServiceComponent(project, _servicePage.TechnicalName,
@@ -86,7 +87,7 @@ namespace D365Addins.CreateBatchJob
                 new MenuItemActionComponent(project, _menuItem.MenuItemName,
                     MenuItemObjectType.Class, _controllerPage.TechnicalName, LabelReference()),
                 new PrivilegeComponent(project, _menuItem.Privileges[0].Name, _menuItem.MenuItemName,
-                    EntryPointType.MenuItemAction, AccessGrant.ConstructGrantDelete(), LabelReference("Maintain")),
+                    EntryPointType.MenuItemAction, AccessGrant.ConstructGrantDelete(), LabelReference(_menuItem.Privileges[0])),
             };
 
             // After the menu item it points to.

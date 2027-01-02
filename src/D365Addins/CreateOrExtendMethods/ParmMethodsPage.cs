@@ -14,15 +14,15 @@ using System.Windows.Forms;
 using WizardKit;
 using WizardKit.Templates;
 
-namespace D365Addins.CreateMethods
+namespace D365Addins.CreateOrExtendMethods
 {
-    /// <summary>The properties of the class or the form: a variable with its parm method for each.</summary>
+    /// <summary>The properties of a class, a form or a part of one: a variable with its parm method for each.</summary>
     [DesignerCategory("Code")]
     internal sealed class ParmMethodsPage : ListPage<ParmMethodsPage.PropertyRow>
     {
         private readonly CheckBox defaultParameterBox;
         private readonly CheckBox contractBox;
-        private MethodOwner owner;
+        private Func<string, string> problemOf = name => null;
 
         public ParmMethodsPage()
             : base("Properties", "Each one becomes a variable with its parm method. A variable that is declared already is used as it is.")
@@ -74,20 +74,19 @@ namespace D365Addins.CreateMethods
             ContractAttributes = contractBox.Checked,
         };
 
-        /// <param name="isOnlyPage">Whether no other method is to be added: a property is then needed.</param>
-        public void Show(MethodOwner element, bool isOnlyPage)
+        public void Clear()
         {
-            Description = isOnlyPage
-                ? "Enter the properties to add to " + element.Name + "."
-                : "Enter the properties to add to " + element.Name + ", or go on without any.";
-            RequireAtLeastOneRow = isOnlyPage;
+            SetItems(new PropertyRow[0]);
+        }
 
-            if (owner == null || owner.Kind != element.Kind || owner.Name != element.Name)
-            {
-                contractBox.Checked = element.IsDataContract;
-                SetFieldRowVisible(contractBox, element.IsDataContract);
-            }
-            owner = element;
+        /// <param name="problemOf">Why a method of a given name cannot be added, or null.</param>
+        public void Show(MethodOwner element, Func<string, string> problemOf)
+        {
+            Description = "Enter the properties to add to " + element.Target.Name + ", or go on without any.";
+            this.problemOf = problemOf;
+
+            contractBox.Checked = element.IsDataContract;
+            SetFieldRowVisible(contractBox, element.IsDataContract);
         }
 
         protected override PropertyRow CreateItem()
@@ -103,8 +102,8 @@ namespace D365Addins.CreateMethods
             if (Items.Any(x => x != row && string.Equals(x.Name, row.Name, StringComparison.OrdinalIgnoreCase)))
                 return "\"" + row.Name + "\" is there twice.";
 
-            string methodName = new XppMember(row.Type, row.Name).ParmMethodName;
-            if (owner.Has(methodName)) return owner.Name + " has a method " + methodName + " already.";
+            string problem = problemOf(new XppMember(row.Type, row.Name).ParmMethodName);
+            if (problem != null) return problem;
 
             if (row.Type.Length == 0) return "Type is required.";
             if (!MetaModelUtils.IsDataType(row.Type) && !MetadataSearch.Exists(row.Type, typeof(AxClass), typeof(AxTable)))

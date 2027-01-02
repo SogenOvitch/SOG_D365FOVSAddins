@@ -34,6 +34,24 @@ namespace D365Addins.Vsix
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
+        public static IList<string> CodeEditorCaptions()
+        {
+            return CodeEditorAddins.Captions;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static bool CanStartOnCode(int index, string path)
+        {
+            return CodeEditorAddins.CanStartOn(index, path);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static void StartFromCode(int index)
+        {
+            CodeEditorAddins.Start(index);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static Task<IList<string>> ConfigurationAddinPathsAsync(IAsyncServiceProvider serviceProvider)
         {
             return ConfigurationAddinPaths.GetAsync(serviceProvider);

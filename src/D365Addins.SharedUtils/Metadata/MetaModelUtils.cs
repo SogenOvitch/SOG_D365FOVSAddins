@@ -5,6 +5,7 @@ using Microsoft.Dynamics.AX.Metadata.Providers;
 using Microsoft.Dynamics.AX.Metadata.Service;
 using Microsoft.Dynamics.AX.Metadata.Storage;
 using Microsoft.Dynamics.Framework.Tools.Core;
+using Microsoft.Dynamics.Framework.Tools.Core.Configuration;
 using Microsoft.Dynamics.Framework.Tools.Extensibility;
 using Microsoft.Dynamics.Framework.Tools.MetaModel.Automation;
 using Microsoft.Dynamics.Framework.Tools.MetaModel.Automation.BaseTypes;
@@ -35,7 +36,10 @@ namespace D365Addins.SharedUtils
         public static PatternFactory PatternFactory { get; } = new PatternFactory(includeStandardPatterns: true);
 
         public static IServiceProvider ServiceProvider { get; private set; }
+
+        /// <summary>Visual Studio's own, as <see cref="MetaModelService"/>: see <see cref="FindMetadataServices"/>.</summary>
         public static IMetadataProvider MetadataProvider { get; private set; }
+
         public static IMetaModelService MetaModelService { get; private set; }
 
         public static AxForm CurrentForm { get; private set; }
@@ -141,42 +145,39 @@ namespace D365Addins.SharedUtils
             get { return Projects.ElementAtOrDefault(PreferredProjectIndex); }
         }
 
+        /// <summary>
+        /// Takes the provider and the service Visual Studio itself uses, each time: they change with its configuration.
+        /// An element saved through any other one stays unknown to the cache that the build of a project and the
+        /// designers read: "was not found in the metadata", until Visual Studio restarts.
+        /// </summary>
+        private static void FindMetadataServices()
+        {
+            if (AxServiceProvider.GetService<IDevelopmentConfigurationService>()?.CurrentConfiguration != null)
+            {
+                MetadataProvider = DesignMetaModelService.Instance.CurrentMetadataProvider;
+                MetaModelService = DesignMetaModelService.Instance.CurrentMetaModelService;
+                return;
+            }
+
+            // Outside Visual Studio.
+            if (MetaModelService != null) return;
+
+            string metadataPath = D365KnowledgeBase.Devbox.PackagesLocalDirectory.Detect();
+            if (metadataPath == null) return;
+
+            MetadataProvider = new MetadataProviderFactory().CreateDiskProvider(metadataPath);
+            MetaModelService = new MetaModelServiceFactory().Create(MetadataProvider);
+        }
+
         public static void Init()
         {
             if (ServiceProvider == null)
             {
                 ServiceProvider = CoreUtility.ServiceProvider ?? new AsyncServiceProvider();
-                IServiceContainer serviceContainer = (ServiceProvider is IServiceContainer) ? ServiceProvider as IServiceContainer : null;
-
-                var metadataProvider = ServiceProvider.GetService(typeof(IMetadataProvider)) as IMetadataProvider;
-
-                if (metadataProvider == null)
-                {
-                    var metadataPath = D365KnowledgeBase.Devbox.PackagesLocalDirectory.Detect();
-
-                    if (metadataPath != null)
-                    {
-                        metadataProvider = new MetadataProviderFactory()
-                            .CreateDiskProvider(metadataPath);
-                        serviceContainer?.AddService(typeof(IMetadataProvider), metadataProvider);
-                    }
-                }
-
-                MetadataProvider = metadataProvider;
-
-                var metaModelService = ServiceProvider.GetService(typeof(IMetaModelService)) as IMetaModelService;
-
-                if (metaModelService == null)
-                {
-                    metaModelService = new MetaModelServiceFactory()
-                        .Create(metadataProvider);
-                    serviceContainer?.AddService(typeof(IMetaModelService), metaModelService);
-                }
-
-                MetaModelService = metaModelService;
-
                 AxServiceProvider.SetSite(ServiceProvider);
             }
+
+            FindMetadataServices();
 
             Projects.Clear();
 
